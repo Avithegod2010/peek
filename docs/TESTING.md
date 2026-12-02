@@ -1,19 +1,35 @@
 # Testing Peek
 
+Peek's automation has three layers: the JVM suite that runs anywhere (including
+CI), the instrumented suite that needs a phone, and the manual pass for things
+only a real device can prove.
+
 ## Runs anywhere (JVM)
 
 ```bash
-./gradlew testDebugUnitTest
+./gradlew :app:testDebugUnitTest
 ```
 
 Covers:
 
-- backup encryption round-trip, wrong passphrase, truncation and tampering
-- network host allowlist and lookalike/cleartext rejection
-- private-content visibility policy
-- SSR profile, post, comments and malformed-payload parsing
+- backup container: v3 round-trip, portability across two vault keys, wrong
+  passphrase, truncation, tampering, chunk framing, legacy v2 import
+- import hardening: zip-slip, absolute paths, duplicate/unexpected entries,
+  manifest/entry mismatch, size and entry bounds
+- vault: sealed copy survives opening, transactional seal keeps the only
+  plaintext on failure, playback cache lives under `cacheDir`, wrong key fails
+  closed
+- network host allowlist and lookalike/cleartext rejection, `Retry-After`
+  parsing (seconds and HTTP date), session jar isolation and sign-out
+- login WebView policy: trusted hosts, lookalike domains, scheme blocking
+- private-content visibility policy and app-lock state
+- SSR profile, post, comments and malformed-payload parsing, plus committed
+  page fixtures that fail when the upstream shape changes
 - media JSON helpers
 - screenshot baselines for the shared composables (see below)
+
+Last full run: **119 tests, 0 failures, 5 skipped** (the CI-only screenshot
+goldens) on 2026-12-03, `1m55s` on the 8 GB development machine.
 
 ## Screenshot baselines (JVM golden images)
 
@@ -27,9 +43,8 @@ and Linux turn the same composable into slightly different pixels — font metri
 and rasterisation differ. A golden recorded on a Windows laptop therefore fails on
 the Linux runner, and vice versa. So:
 
-- the tests skip themselves unless `CI` is set in the environment. A local Windows
-  run reports them as **skipped**, never failed and never passed — a local Windows
-  run cannot validate these baselines;
+- the tests skip themselves unless `CI` is set in the environment. A local
+  Windows run reports them as **skipped**, never failed and never passed;
 - CI (`ubuntu-latest`) is where they are verified;
 - to record or re-record them, run the `screenshot-record.yml` workflow
   (`workflow_dispatch` on GitHub, Actions → *Record screenshot baselines* → Run
@@ -53,7 +68,8 @@ the committed files untouched.
 
 Covered today (light and/or dark): `SimpleTopBar` with a back button and subtitle,
 `EmptyState` with an action button, and the `SectionHeader` + `AddPeopleHint`
-settings block, which is what carries the theme's surface containers and type scale.
+settings block, which is what carries the theme's surface containers and type
+scale.
 
 The window is pinned to 360x640dp at xhdpi on API 34 with dynamic colour off, and
 nothing depends on a device, the wall clock or an animation frame.
@@ -79,7 +95,9 @@ device is attached.
 ./gradlew connectedDebugAndroidTest
 ```
 
-These tests are written and compile, but have **not been run on hardware**:
+Last green run: **18/18 on SM-S942B / API 37, 2026-11-16**, run twice on the same
+install. `:app:compileDebugAndroidTestKotlin` is green on the v1.7.0 branch as
+part of CI, including the updated vault test.
 
 - `SecurityInstrumentedTest` — session cookie encryption, vault seal/open, metadata cipher, private access
 - `SecureDaoInstrumentedTest` — media/profile/comment/search ciphertext at rest, search dedupe, lock callback
@@ -90,11 +108,26 @@ These tests are written and compile, but have **not been run on hardware**:
 
 ## What still needs hardware verification
 
-- Biometric-bound vault key creation and the 30-minute auth window
-- Auto-lock sealing and shake-to-hide
-- Screenshot blocking on private screens
-- Clipboard auto-clear after one minute
-- Download queue restoration after process death
-- Story pager, comment threads and video playback
-- Calm mode, settings search, saved-post notes, vault search/sort and the request timeline
-- Feed prefetch hit rate and player pause/resume across background/foreground
+Updated for v1.7.0; numbered steps live in
+[development/USER_ACTIONS.md](development/USER_ACTIONS.md).
+
+- portable backup export, restore on a second install, wrong passphrase and a
+  corrupted file (steps 7–8)
+- force-stop after unlocking the vault: no playback plaintext may survive
+  (step 4)
+- offline playback of a downloaded image and video (step 5)
+- network loss during a queued download and retry (step 6)
+- biometric invalidation after re-enrolling a fingerprint (step 9)
+- upgrade from the signed 1.6.0 over the top, keeping data (step 10)
+- story pager, comment threads, Calm mode, settings search, saved-post notes,
+  vault search/sort and the request timeline
+- feed prefetch hit rate and player pause/resume across background/foreground
+
+## CI gates
+
+`android.yml` runs the unit tests, a debug build and lint on every push and PR.
+`secret-scan.yml` scans the full history and working tree with Gitleaks.
+`verification-freshness.yml` fails when dependency verification metadata would
+not resolve on a cold cache. `release.yml` verifies and publishes a signed APK
+on a `v*` tag. Local `lintDebug` normally aborts on a git-ignored
+`local.properties` false positive; CI is the lint authority.

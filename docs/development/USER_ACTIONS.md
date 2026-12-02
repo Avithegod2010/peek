@@ -5,7 +5,23 @@ not a commit. Do not uninstall the only copy of your data for any of these.
 
 ## Outstanding right now
 
-Nothing yet. Items are added as the phase reaches them.
+The code phase is finished and the JVM suite is green. The release cannot be
+called READY until these device checks are done, roughly in priority order:
+
+1. **Portable restore (step 7)** — the headline claim of 1.7.0. Export on one
+   install, import on another with the same passphrase.
+2. **Force-stop leaves no plaintext (step 4)**.
+3. **Offline playback (step 5)**.
+4. **Upgrade over signed 1.6.0 (step 10)**.
+5. **Wrong passphrase and corrupted backup (step 8)**.
+6. **Biometric invalidation (step 9)**.
+7. **Network loss mid-download (step 6)**.
+8. **Optional sign-in and sign-out (step 2)**.
+9. **Public browsing without signing in (step 1)**.
+10. **Vault auto-lock (step 3)**.
+
+Do not uninstall the only copy of your data for any of these; use the debug
+install (`com.avi.peek.debug`) or a spare device.
 
 ## Planned manual tests (from the v1.7.0 brief)
 

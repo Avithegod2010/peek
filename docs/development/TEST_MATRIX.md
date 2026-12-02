@@ -1,80 +1,97 @@
 # Test matrix
 
 Columns: **JVM** = `./gradlew testDebugUnitTest`; **device** =
-`connectedDebugAndroidTest`; **manual** = `USER_ACTIONS.md`; **CI** = what the
-GitHub workflows enforce.
+`connectedDebugAndroidTest`; **manual** = `docs/development/USER_ACTIONS.md`;
+**CI** = what the GitHub workflows enforce. A named class exists in the repo; a
+dash means there is no automated test for that claim yet.
 
 ## Backup and restore
 
 | Guarantee | JVM | Device | Manual | CI |
 | --- | --- | --- | --- | --- |
-| v3 container round-trip (metadata + media) | `PrivateBackupContainerTest` | — | — | yes |
-| Wrong passphrase fails closed, imports nothing | `PrivateBackupContainerTest` | — | #8 | yes |
-| Truncated container detected | `PrivateBackupContainerTest` | — | #8 | yes |
-| Tampered/bit-flipped chunk detected | `PrivateBackupContainerTest` | — | — | yes |
-| Chunk reorder/replay detected | `PrivateBackupContainerTest` | — | — | yes |
-| v2 backup imports on the same device | `PrivateBackupV2Test` | — | #7 | yes |
-| v2 backup reports unrestorable files on another key | `PrivateBackupV2Test` | — | #7 | yes |
-| Restore re-seals with the destination key | `VaultStoreRobolectricTest` | — | #7 | yes |
-| Restore is atomic (failure leaves staging only) | `PrivateBackupContainerTest` | — | #8 | yes |
-| Restore refuses entries outside the destination | `PrivateBackupImportTest` | — | — | yes |
-| Entry-count / size / free-space bounds | `PrivateBackupImportTest` | — | — | yes |
-| Export requires unlocked private access | `PrivateBackupContainerTest` | — | #3 | yes |
+| v3 container round-trip across chunk boundaries | `StreamingAeadTest`, `PrivateBackupContainerTest` | — | — | yes |
+| v2 container round-trip | `BackupCryptoTest` | — | — | yes |
+| Wrong passphrase fails closed, imports nothing | `PrivateBackupContainerTest`, `BackupCryptoTest` | — | #8 | yes |
+| Truncated container detected | `StreamingAeadTest`, `BackupCryptoTest`, `PrivateBackupContainerTest` | — | #8 | yes |
+| Tampered/bit-flipped byte detected | `StreamingAeadTest`, `BackupCryptoTest` | — | — | yes |
+| Chunk reorder / flag flip / trailing data detected | `StreamingAeadTest` | — | — | yes |
+| v2 backup imports where its files still decrypt | `PrivateBackupContainerTest` | — | #7 | yes |
+| v2 backup reports unrestorable files on another key | `PrivateBackupContainerTest` | — | #7 | yes |
+| Restore re-seals with the destination key | `PrivateBackupContainerTest` | — | #7 | yes |
+| A post's row is written only after its files are sealed | `PrivateBackupContainerTest` | — | #8 | yes |
+| Restore refuses entries outside the media directory | `PrivateBackupContainerTest` | — | — | yes |
+| Absolute entry path rejected | `PrivateBackupContainerTest` | — | — | yes |
+| Manifest/entry hash mismatch rejected | `PrivateBackupContainerTest` | — | — | yes |
+| Entry-count / size / free-space bounds | code review only | — | — | — |
+| Export requires a one-shot post-biometric authorization grant | `PrivateBackupContainerTest` | — | #3 | yes |
 
 ## Vault
 
 | Guarantee | JVM | Device | Manual | CI |
 | --- | --- | --- | --- | --- |
 | Seal/open round-trip with a test key | `VaultStoreRobolectricTest` | — | #3 | yes |
-| Failed seal never deletes the only plaintext copy | `VaultStoreRobolectricTest` | — | — | yes |
-| Playback cache is wiped on lock and on start | `PrivatePlaybackCacheTest` | — | #4 | yes |
-| Plaintext is not written under `filesDir/downloads` | `VaultStoreRobolectricTest` | — | #4 | yes |
+| Sealed copy survives opening and a cache wipe | `VaultStoreRobolectricTest` | — | #4 | yes |
+| Failed seal leaves every plaintext file intact | `VaultStoreRobolectricTest` | — | — | yes |
+| Playback cache is under `cacheDir`, not `filesDir` | `VaultStoreRobolectricTest` | — | #4 | yes |
+| Wrong key cannot open and writes no plaintext | `VaultStoreRobolectricTest` | — | — | yes |
+| `copySealedTo` streams the exact original bytes | `VaultStoreRobolectricTest` | — | — | yes |
+| Purge removes sealed and playback copies | `VaultStoreRobolectricTest` | — | — | yes |
+| Playback cache wiped on lock and cold start | repository wiring, not unit-tested | — | #4 | — |
 | Biometric invalidation produces a clear error | — | `SecurityInstrumentedTest` | #9 | compile |
-| Force-stop leaves no plaintext playback file | — | — | #4 | — |
+| Force-stop leaves no playback plaintext | — | — | #4 | — |
 
 ## Imports and file handling
 
 | Guarantee | JVM | Device | Manual | CI |
 | --- | --- | --- | --- | --- |
-| Zip-slip / `..` entry rejected | `PrivateBackupImportTest` | — | — | yes |
-| Absolute path entry rejected | `PrivateBackupImportTest` | — | — | yes |
-| Oversized entry rejected before allocation | `PrivateBackupImportTest` | — | — | yes |
-| Malformed JSON / unknown app rejected | `BackupCryptoTest` | — | — | yes |
-| Legacy plaintext backup imports normally | `BackupCryptoTest` | — | — | yes |
-| Archive export escapes HTML | `BackupManagerTest` | — | — | yes |
+| Zip-slip / `..` entry rejected | `PrivateBackupContainerTest` | — | — | yes |
+| Absolute path entry rejected | `PrivateBackupContainerTest` | — | — | yes |
+| Duplicate / unexpected entry rejected | `PrivateBackupContainerTest` (mismatch cases) | — | — | yes |
+| Oversized entry rejected before unbounded allocation | bounded copy in code; not unit-tested at the limit | — | — | — |
+| Malformed / unknown-app JSON rejected | `BackupCryptoTest`, `SsrParserEdgeCaseTest` | — | — | yes |
+| Legacy plaintext metadata backup imports | `BackupCryptoTest` (crypto path) | — | — | yes |
+| Archive HTML escaping | — | — | — | — |
+| Non-private import bounded to 16 MB | code only | — | — | — |
 
 ## Account and session
 
 | Guarantee | JVM | Device | Manual | CI |
 | --- | --- | --- | --- | --- |
-| Session cookie never appears in logs/diagnostics | `SessionIsolationTest` | — | — | yes |
-| Sign-out clears cookies from the HTTP jar | `SessionIsolationTest` | — | #2 | yes |
-| Guest and authenticated jars are separate objects | `SessionIsolationTest` | — | #2 | yes |
-| WebView cookie jar is cleared after capture | `InstagramLoginPolicyTest` | — | #2 | yes |
-| Login redirects only to instagram/facebook hosts | `InstagramLoginPolicyTest` | — | #2 | yes |
-| Expired session gives an actionable message | `AccountManagerTest` | — | #2 | yes |
+| Fresh client carries no cookies | `SessionIsolationTest` | — | — | yes |
+| Restored cookies load; sign-out clears them | `SessionIsolationTest` | — | #2 | yes |
+| Cookies are scoped to Instagram, never the CDN | `SessionIsolationTest` | — | — | yes |
+| Blank cookies ignored | `SessionIsolationTest` | — | — | yes |
+| Login redirects only to Instagram/Facebook/Messenger | `InstagramLoginPolicyTest` | — | #2 | yes |
+| Lookalike hosts rejected | `InstagramLoginPolicyTest` | — | — | yes |
+| Non-web schemes dropped | `InstagramLoginPolicyTest` | — | #2 | yes |
+| WebView cookie jar cleared after capture | activity code; not unit-tested | — | #2 | — |
+| Expired session gives an actionable message | — | — | #2 | — |
+| No cookie values in logs/diagnostics | grep + code review | — | — | — |
 
 ## Parser and network
 
 | Guarantee | JVM | Device | Manual | CI |
 | --- | --- | --- | --- | --- |
-| Saved page fixtures still parse | `SsrFixtureTest` | — | — | yes |
-| Unexpected upstream shape is reported, not crashed | `SsrFixtureTest` | — | — | yes |
-| 429 uses `Retry-After` when present | `RetryAfterTest` | — | — | yes |
-| Network / not-found / login / rate-limit are distinct | `GuestErrorTest` | — | #1 | yes |
-| Offline library still opens with no network | — | — | #5 | — |
+| Committed page fixtures still parse | `SsrFixtureTest` | — | — | yes |
+| Unexpected upstream shape is reported, not crashed | `SsrFixtureTest`, `SsrParserEdgeCaseTest` | — | — | yes |
+| 429/503 use `Retry-After` (seconds and HTTP date) | `RetryPolicyTest` | — | — | yes |
+| Long pauses are not retried inline | `RetryPolicyTest` | — | — | yes |
+| Network / not-found / login / rate-limit are distinct | `RetryPolicyTest`, `SsrParserEdgeCaseTest` | — | #1 | yes |
+| Host allowlist blocks lookalikes and cleartext | `AllowlistInterceptorTest` | — | — | yes |
 | Request budget stops runaway pagination | `RequestBudgetTest` | — | — | yes |
-| Sync failure does not clear cached content | `RepositoryOfflineTest` | — | #5 | yes |
+| Offline library still opens with no network | — | — | #5 | — |
+| Sync failure does not clear cached content | — | — | #5 | — |
 
 ## Data and queue
 
 | Guarantee | JVM | Device | Manual | CI |
 | --- | --- | --- | --- | --- |
-| Pending downloads survive process death | `PendingDownloadsTest` | — | #6 | yes |
-| Queue restore skips block reasons | `PendingDownloadsTest` | — | #6 | yes |
+| Pending downloads survive a new store instance | `PendingDownloadsTest` | — | #6 | yes |
+| Pending codes dedupe, remove and clear | `PendingDownloadsTest` | — | #6 | yes |
 | Room migrations 1→6 | `MigrationJvmTest` | `MigrationInstrumentedTest` | #10 | yes |
 | Visibility policy for private rows | `VisibilityPolicyTest` | `RepositoryVisibilityInstrumentedTest` | #3 | yes |
-| Private media never enters the public gallery | `VisibilityPolicyTest` | — | — | yes |
+| Private media never enters the public gallery | `VisibilityPolicyTest`, repository gate | — | — | yes |
+| App lock re-arms when Peek leaves the screen | `AppLockStateTest` | — | #3 | yes |
 
 ## UI and accessibility
 
@@ -89,7 +106,8 @@ GitHub workflows enforce.
 
 | Measurement | Where | Fabricated? |
 | --- | --- | --- |
-| APK size, build time | local + CI artifact | no |
-| Cold/warm start, first feed paint | Macrobenchmark on hardware | not yet run |
+| APK size, build time | local + CI artifact | no; recorded only from a produced artifact |
+| JVM suite wall time | local Gradle run | no |
+| Cold/warm start, first feed paint | Macrobenchmark on hardware | not run in this phase |
 | 10k-row profile query plan | `LargeProfileStressInstrumentedTest` | no |
-| Encryption throughput | `StreamingAeadBenchTest` (JVM, informational) | no |
+| Encryption throughput | not benchmarked; no claim made | — |

@@ -1,21 +1,18 @@
 # Development status
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 
 | Item | State |
 | --- | --- |
-| Version | `1.7.0` in development (`versionName` 1.7.0, `versionCode` 10) |
-| Branch | `release/v1.7.0` (one reviewable phase per commit) |
+| Version | `1.7.0`, `versionCode` 10 |
+| Branch | `release/v1.7.0` (local; pushed as a draft PR for CI) |
 | Base | `main` after PR #19/#20 and the duplicate-workflow cleanup |
 | Published release | `v1.6.0` (signed, versionCode 9) |
-| Phone verification | none in this phase yet; see `USER_ACTIONS.md` |
-| CI | unit tests + debug build + lint + goldens + secret scan |
-
-## State of the tree
-
-- 56 JVM tests at the start of this phase (5 screenshot goldens skip off-CI).
-- Instrumented suite last green 18/18 on SM-S942B / API 37 (2026-11-16).
-- `main` is protected: required check `Gitleaks`, so changes land through a PR.
+| JVM suite | **119 tests, 0 failures, 5 skipped** (CI-only goldens), 1m55s |
+| Build | `assembleDebug` + `assembleRelease` successful; debug 23.79 MB, unsigned release 3.46 MB |
+| Instrumented compile | green (`compileDebugAndroidTestKotlin`) |
+| Device verification | none in this phase yet; see `USER_ACTIONS.md` |
+| CI | unit tests + debug build + lint + goldens + secret scan; first run pending push |
 
 ## Phase log
 
@@ -24,6 +21,31 @@ Last updated: 2026-12-02
 | 2026-12-02 | Merged PR #19 (dead code) and #20 (security audit) | completed |
 | 2026-12-02 | Removed the superseded `security.yml` (PR #26) | completed |
 | 2026-12-02 | Tracker documents created | completed |
+| 2026-12-02 | v3 portable backup container + streaming AEAD + tests | implemented, auto-verified |
+| 2026-12-02 | Vault playback cache, transactional seal, local-file policy | implemented, auto-verified |
+| 2026-12-02 | Login WebView cookie/scheme hardening, Retry-After, parser fixtures | implemented, auto-verified |
+| 2026-12-03 | Independent security + code review; backup authorization, legacy-restore data loss, staging sweep and rollback fixes | implemented, auto-verified |
+| 2026-12-03 | Docs, root policy, release notes, version metadata | completed |
+
+## What is verified automatically
+
+- v3 container round-trip, cross-key restore, wrong passphrase, truncation,
+  tampering, chunk framing, v2 restore on the same and a foreign key
+- import path rules (zip-slip, absolute paths, duplicates, manifest mismatch)
+- vault keeps its sealed copy, failed seal keeps plaintext, staging is swept
+- session isolation, sign-out, login host/scheme policy, `Retry-After`
+- parser fixtures, request budget, host allowlist, pending downloads
+- Room 1→6 migration, visibility policy, app-lock state, 48dp targets
+- metadata encryption round-trip and key rotation (JVM + instrumented compile)
+
+## What is not verified yet
+
+- Everything in `USER_ACTIONS.md`: portable restore on a second installation,
+  force-stop plaintext wipe, offline playback, network loss mid-download,
+  biometric invalidation, upgrade over signed 1.6.0.
+- CI lint and the Linux-recorded screenshot goldens (the local Windows run
+  cannot validate them; the first PR run will).
+- Native review of the five machine-authored translations (carry-over).
 
 ## Known environment facts
 
@@ -37,9 +59,10 @@ Last updated: 2026-12-02
 - Robolectric runs at SDK 34; device behaviour remains device-only.
 - Phone adb serial `adb-RZGL3039AAA-…`; ask before using it.
 
-## Carry-over from v1.6.0
+## Carry-over to v1.8.0
 
 - Five-locale translations are machine-authored, not natively reviewed.
 - ~193 hardcoded `Text("…")` calls outside the translated surfaces.
-- Instrumented suite green but the destructive/private flows are still
-  device-only.
+- Per-operation `BiometricPrompt` + `CryptoObject` needs a sealing-key design.
+- Macrobenchmark + Baseline Profile on hardware.
+- Media3 custom `DataSource` so private video needs no plaintext file at all.
