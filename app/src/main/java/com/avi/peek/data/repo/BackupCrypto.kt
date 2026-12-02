@@ -43,8 +43,6 @@ object BackupCrypto {
 
     /** OWASP's 2023 floor for PBKDF2-HMAC-SHA256. */
     const val DEFAULT_ITERATIONS = 600_000
-    const val MIN_ITERATIONS = 100_000
-    const val MAX_ITERATIONS = 5_000_000
 
     /** v1 files were written with this count and cannot declare a different one. */
     private const val LEGACY_ITERATIONS = 120_000
@@ -85,7 +83,7 @@ object BackupCrypto {
         iterations: Int = DEFAULT_ITERATIONS,
     ): OutputStream {
         require(passphrase.isNotEmpty()) { "A backup passphrase is required" }
-        require(iterations in MIN_ITERATIONS..MAX_ITERATIONS) {
+        require(iterations == DEFAULT_ITERATIONS) {
             "Unsupported backup work factor"
         }
         val random = SecureRandom()
@@ -125,7 +123,11 @@ object BackupCrypto {
             magic.contentEquals(MAGIC_V2) -> {
                 val salt = readExactly(source, SALT_BYTES)
                 val iterations = readInt(source)
-                require(iterations in MIN_ITERATIONS..MAX_ITERATIONS) {
+                // Pinning the work factor keeps a hostile file from choosing a
+                // weak KDF or spending ten times the expected CPU before the
+                // first authentication check. A future increase needs a new
+                // container version, which is cheap because v3 is new.
+                require(iterations == DEFAULT_ITERATIONS) {
                     "That backup asks for an unsupported work factor"
                 }
                 val prefix = readExactly(source, StreamingAead.noncePrefixBytes())
