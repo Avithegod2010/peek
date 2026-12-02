@@ -127,6 +127,7 @@ class GuestInstagramClient(
                         429 -> GuestException(
                             GuestErrorKind.RATE_LIMITED,
                             "Instagram is rate limiting profile pages. Try again in a few minutes.",
+                            retryAfterSeconds = RetryPolicy.parse(response.headers),
                         )
                         in 500..599 -> GuestException(GuestErrorKind.SERVER, "Instagram had a server error")
                         else -> GuestException(GuestErrorKind.UNKNOWN, "Unexpected response ${response.code}")
@@ -223,6 +224,7 @@ class GuestInstagramClient(
                     throw GuestException(
                         GuestErrorKind.RATE_LIMITED,
                         "Instagram is rate limiting profile pages. Try again in a few minutes.",
+                        retryAfterSeconds = RetryPolicy.parse(response.headers),
                     )
                 }
                 if (response.code != 200) return null
@@ -273,6 +275,7 @@ class GuestInstagramClient(
                     response.code == 429 -> throw GuestException(
                         GuestErrorKind.RATE_LIMITED,
                         "Instagram is rate limiting comments. Try again in a few minutes.",
+                        retryAfterSeconds = RetryPolicy.parse(response.headers),
                     )
                     response.code == 401 || response.code == 403 -> throw GuestException(
                         GuestErrorKind.LOGIN_REQUIRED,
@@ -312,6 +315,7 @@ class GuestInstagramClient(
                     throw GuestException(
                         GuestErrorKind.RATE_LIMITED,
                         "Instagram is rate limiting requests. Try again in a few minutes.",
+                        retryAfterSeconds = RetryPolicy.parse(response.headers),
                     )
                 }
                 if (response.code != 200) return null
@@ -389,6 +393,7 @@ class GuestInstagramClient(
                     429 -> throw GuestException(
                         GuestErrorKind.RATE_LIMITED,
                         "Instagram is rate limiting highlights. Try again in a few minutes.",
+                        retryAfterSeconds = RetryPolicy.parse(response.headers),
                     )
                     401, 403 -> throw GuestException(
                         GuestErrorKind.LOGIN_REQUIRED,
@@ -419,10 +424,26 @@ class GuestInstagramClient(
         try {
             okHttp.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    throw GuestException(
-                        kind = if (response.code == 403) GuestErrorKind.BLOCKED else GuestErrorKind.NETWORK,
-                        message = "Media download failed (${response.code})",
-                    )
+                    val retryAfter = RetryPolicy.parse(response.headers)
+                    throw when (response.code) {
+                        429 -> GuestException(
+                            GuestErrorKind.RATE_LIMITED,
+                            "Instagram is rate limiting downloads. Try again later.",
+                            retryAfterSeconds = retryAfter,
+                        )
+                        404 -> GuestException(
+                            GuestErrorKind.NOT_FOUND,
+                            "That media is no longer available.",
+                        )
+                        403 -> GuestException(
+                            GuestErrorKind.BLOCKED,
+                            "Media download failed (403)",
+                        )
+                        else -> GuestException(
+                            GuestErrorKind.NETWORK,
+                            "Media download failed (${response.code})",
+                        )
+                    }
                 }
                 val body = response.body ?: throw GuestException(GuestErrorKind.NETWORK, "Empty media body")
                 val total = body.contentLength()
@@ -485,13 +506,19 @@ class GuestInstagramClient(
                     }
                     lastError = when (response.code) {
                         404 -> GuestException(GuestErrorKind.NOT_FOUND, "That profile or post doesn't exist")
-                        429 -> GuestException(GuestErrorKind.RATE_LIMITED, "Instagram is rate limiting requests")
+                        429 -> GuestException(
+                            GuestErrorKind.RATE_LIMITED,
+                            "Instagram is rate limiting requests",
+                            retryAfterSeconds = RetryPolicy.parse(response.headers),
+                        )
                         401, 403 -> GuestException(GuestErrorKind.LOGIN_REQUIRED, "Instagram wants a login for this")
                         in 500..599 -> GuestException(GuestErrorKind.SERVER, "Instagram had a server error")
                         else -> GuestException(GuestErrorKind.UNKNOWN, "Unexpected response ${response.code}")
                     }
                     if (response.code in 500..599 && attempt == 0) {
-                        delay(900)
+                        val wait = RetryPolicy.parse(response.headers) ?: 1L
+                        if (!RetryPolicy.shouldWaitInline(wait)) throw lastError!!
+                        delay(wait * 1_000)
                     } else {
                         throw lastError!!
                     }

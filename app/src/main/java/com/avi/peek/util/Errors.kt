@@ -10,7 +10,10 @@ fun Throwable.userMessage(): String = when (this) {
     is GuestException -> when (kind) {
         GuestErrorKind.NETWORK -> "No connection to Instagram. Showing what's saved."
         GuestErrorKind.NOT_FOUND -> message ?: "That account doesn't exist."
-        GuestErrorKind.RATE_LIMITED -> "Instagram asked us to slow down. Try again in a few minutes."
+        GuestErrorKind.RATE_LIMITED -> buildString {
+            append(message ?: "Instagram asked us to slow down.")
+            append(com.avi.peek.data.remote.RetryPolicy.userSuffix(retryAfterSeconds))
+        }
         GuestErrorKind.LOGIN_REQUIRED -> "Instagram wants a login for this content. Peek never asks for your password."
         GuestErrorKind.BLOCKED -> "Instagram blocked this request. Try again later."
         GuestErrorKind.PARSE -> "Instagram changed its page layout. Peek couldn't read this one."

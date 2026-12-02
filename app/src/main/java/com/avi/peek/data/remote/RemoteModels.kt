@@ -134,4 +134,9 @@ class GuestException(
     val kind: GuestErrorKind,
     message: String? = null,
     cause: Throwable? = null,
+    /**
+     * Value of the server's `Retry-After` header, when it sent one. Peek never
+     * retries before this elapses and shows it to the user instead of guessing.
+     */
+    val retryAfterSeconds: Long? = null,
 ) : Exception(message, cause)

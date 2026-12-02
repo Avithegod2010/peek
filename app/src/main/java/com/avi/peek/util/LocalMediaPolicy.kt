@@ -21,7 +21,9 @@ object LocalMediaPolicy {
 
     /** A path is local when it is an absolute path or a `file:` URI. */
     fun isLocal(url: String): Boolean =
-        url.startsWith("/") || url.startsWith("file:", ignoreCase = true)
+        url.startsWith("file:", ignoreCase = true) ||
+            url.startsWith("/") ||
+            WINDOWS_ABSOLUTE.containsMatchIn(url)
 
     fun isAllowed(context: Context, url: String): Boolean {
         if (!isLocal(url)) return false
@@ -56,4 +58,7 @@ object LocalMediaPolicy {
         }.getOrNull() ?: return false
         return canonical.path.startsWith(root.path + File.separator)
     }
+
+    /** Only used so a Windows-hosted JVM test can exercise the same rule. */
+    private val WINDOWS_ABSOLUTE = Regex("^[A-Za-z]:[\\\\/]")
 }
