@@ -251,4 +251,15 @@
     <string name="settings_paste_theme">Pegar tema</string>
     <string name="settings_text_size">Tamaño del texto</string>
     <string name="settings_details_per_profile">Detalles por perfil</string>
+    <string name="account_session_audit">Auditoría de sesión</string>
+    <string name="account_unlock">Desbloquear</string>
+    <string name="account_delete_private">Eliminar descargas y caché privadas</string>
+    <string name="account_manual_session">Avanzado: sesión manual</string>
+    <string name="account_cookie_label">sessionid o cabecera de cookie</string>
+    <string name="account_connect">Conectar sesión</string>
+    <string name="account_terms">Términos de Instagram</string>
+    <string name="account_working">Trabajando…</string>
+    <string name="account_reconnect">Reconectar</string>
+    <string name="account_check">Comprobar sesión</string>
+    <string name="account_sign_in">Iniciar sesión en Instagram</string>
 </resources>
