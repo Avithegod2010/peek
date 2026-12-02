@@ -238,4 +238,17 @@
         <item quantity="one">%1$s seguidor</item>
         <item quantity="other">%1$s seguidores</item>
     </plurals>
+    <string name="search_settings">Pesquisar configurações</string>
+    <string name="settings_delete_title">Eliminar tudo?</string>
+    <string name="settings_delete_body">Isto remove todos os perfis seguidos, marcadores, transferências e imagens em cache locais, e volta ao ecrã de boas-vindas. Não é possível anular.</string>
+    <string name="common_delete">Eliminar</string>
+    <string name="common_passphrase">Frase-passe</string>
+    <string name="settings_app_language">Idioma do app</string>
+    <string name="settings_custom_accent">Destaque personalizado</string>
+    <string name="settings_hex">Hex</string>
+    <string name="common_apply">Aplicar</string>
+    <string name="settings_copy_theme">Copiar tema</string>
+    <string name="settings_paste_theme">Colar tema</string>
+    <string name="settings_text_size">Tamanho do texto</string>
+    <string name="settings_details_per_profile">Detalhes por perfil</string>
 </resources>

@@ -223,4 +223,17 @@
     <plurals name="search_followers">
         <item quantity="other">%1$s 人のフォロワー</item>
     </plurals>
+    <string name="search_settings">設定を検索</string>
+    <string name="settings_delete_title">すべて削除しますか？</string>
+    <string name="settings_delete_body">ローカルに保存したフォロー、ブックマーク、ダウンロード、キャッシュ画像をすべて削除し、ようこそ画面に戻ります。この操作は取り消せません。</string>
+    <string name="common_delete">削除</string>
+    <string name="common_passphrase">パスフレーズ</string>
+    <string name="settings_app_language">アプリの言語</string>
+    <string name="settings_custom_accent">カスタムアクセント</string>
+    <string name="settings_hex">16進数</string>
+    <string name="common_apply">適用</string>
+    <string name="settings_copy_theme">テーマをコピー</string>
+    <string name="settings_paste_theme">テーマを貼り付け</string>
+    <string name="settings_text_size">文字サイズ</string>
+    <string name="settings_details_per_profile">プロフィールごとの詳細</string>
 </resources>
