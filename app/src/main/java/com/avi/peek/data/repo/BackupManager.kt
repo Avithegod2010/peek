@@ -69,14 +69,19 @@ class BackupManager(
     }
 
     suspend fun importFrom(uri: Uri, passphrase: String? = null): ImportSummary {
-        val raw = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: error("Could not read that file")
+        val raw = context.contentResolver.openInputStream(uri)?.use {
+            readBounded(it, MAX_BACKUP_BYTES)
+        } ?: error("Could not read that file")
         val text = if (BackupCrypto.isEncrypted(raw)) {
             if (passphrase.isNullOrBlank()) {
                 throw IllegalArgumentException("This backup is encrypted. Enter its passphrase.")
             }
             val decrypted = try {
-                BackupCrypto.decrypt(raw, passphrase.toCharArray())
+                BackupCrypto.decryptingStream(
+                    java.io.ByteArrayInputStream(raw),
+                    passphrase.toCharArray(),
+                    MAX_BACKUP_BYTES.toLong(),
+                ).use { it.readBytes() }
             } catch (e: Exception) {
                 throw IllegalArgumentException("Wrong passphrase, or the backup is damaged.")
             }
@@ -266,4 +271,24 @@ class BackupManager(
         .replace("<", "&lt;")
         .replace(">", "&gt;")
         .replace("\"", "&quot;")
+
+    private fun readBounded(input: java.io.InputStream, limit: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(16 * 1024)
+        var total = 0
+        while (true) {
+            val read = input.read(buffer)
+            if (read <= 0) break
+            total += read
+            if (total > limit) {
+                throw IllegalArgumentException("That file is larger than Peek will import")
+            }
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
+    }
+
+    private companion object {
+        const val MAX_BACKUP_BYTES = 16 * 1024 * 1024
+    }
 }
