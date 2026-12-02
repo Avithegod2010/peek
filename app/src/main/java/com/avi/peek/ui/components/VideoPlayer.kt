@@ -58,10 +58,8 @@ fun rememberPeekPlayer(
     autoPlay: Boolean = true,
     loop: Boolean = true,
 ): PeekPlayerState? {
-    val safeUrl = url?.takeIf {
-        it.isNotBlank() && com.avi.peek.data.remote.NetworkAllowlist.isAllowedUrl(it)
-    }
     val context = LocalContext.current
+    val safeUrl = videoUrlOrNull(context, url)
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestActive by rememberUpdatedState(active)
     val latestAutoPlay by rememberUpdatedState(autoPlay)
@@ -181,5 +179,19 @@ fun PeekVideoSurface(
                 }
             }
         }
+    }
+}
+
+/**
+ * A player URL is either an approved Instagram/CDN URL or a local file inside
+ * the download store or the private playback cache. `file:` used to be rejected
+ * by the host allowlist, which silently broke offline video playback.
+ */
+private fun videoUrlOrNull(context: android.content.Context, url: String?): String? {
+    if (url.isNullOrBlank()) return null
+    return if (com.avi.peek.util.LocalMediaPolicy.isLocal(url)) {
+        url.takeIf { com.avi.peek.util.LocalMediaPolicy.isAllowed(context, it) }
+    } else {
+        url.takeIf { com.avi.peek.data.remote.NetworkAllowlist.isAllowedUrl(it) }
     }
 }
