@@ -298,4 +298,17 @@
         <item quantity="many">%1$s متابعًا</item>
         <item quantity="other">%1$s متابع</item>
     </plurals>
+    <string name="search_settings">ابحث في الإعدادات</string>
+    <string name="settings_delete_title">حذف كل شيء؟</string>
+    <string name="settings_delete_body">يؤدي هذا إلى إزالة كل المتابعات والإشارات المرجعية والتنزيلات والصور المخزنة محليًا، والعودة إلى شاشة الترحيب. لا يمكن التراجع عن ذلك.</string>
+    <string name="common_delete">حذف</string>
+    <string name="common_passphrase">عبارة المرور</string>
+    <string name="settings_app_language">لغة التطبيق</string>
+    <string name="settings_custom_accent">لون مميز مخصص</string>
+    <string name="settings_hex">سداسي عشري</string>
+    <string name="common_apply">تطبيق</string>
+    <string name="settings_copy_theme">نسخ السمة</string>
+    <string name="settings_paste_theme">لصق السمة</string>
+    <string name="settings_text_size">حجم النص</string>
+    <string name="settings_details_per_profile">التفاصيل لكل ملف</string>
 </resources>

@@ -225,4 +225,17 @@
         <item quantity="one">%1$s follower</item>
         <item quantity="other">%1$s followers</item>
     </plurals>
+    <string name="search_settings">Search settings</string>
+    <string name="settings_delete_title">Delete everything?</string>
+    <string name="settings_delete_body">This removes every local follow, bookmark, download and cached image, and takes you back to the welcome screen. This cannot be undone.</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_passphrase">Passphrase</string>
+    <string name="settings_app_language">App language</string>
+    <string name="settings_custom_accent">Custom accent</string>
+    <string name="settings_hex">Hex</string>
+    <string name="common_apply">Apply</string>
+    <string name="settings_copy_theme">Copy theme</string>
+    <string name="settings_paste_theme">Paste theme</string>
+    <string name="settings_text_size">Text size</string>
+    <string name="settings_details_per_profile">Details per profile</string>
 </resources>
