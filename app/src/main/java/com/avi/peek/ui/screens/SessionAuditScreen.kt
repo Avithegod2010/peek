@@ -143,6 +143,7 @@ class SessionAuditViewModel : ViewModel() {
 @Composable
 fun SessionAuditScreen(
     onBack: () -> Unit,
+    onOpenAccount: () -> Unit,
     viewModel: SessionAuditViewModel = viewModel(
         factory = SimpleViewModelFactory { SessionAuditViewModel() },
     ),
@@ -165,7 +166,7 @@ fun SessionAuditScreen(
             subtitle = "What Peek knows about this Instagram session",
             onBack = onBack,
             actions = {
-                androidx.compose.material3.IconButton(onClick = viewModel::refresh) {
+                androidx.compose.material3.IconButton(onClick = viewModel::refresh, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
                 }
             },
@@ -237,11 +238,12 @@ fun SessionAuditScreen(
                         }
                         if (state == null || !state.signedIn) {
                             Spacer(Modifier.height(8.dp))
-                            Text(
-                                "Open Account to connect an optional Instagram session.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            TextButton(onClick = onOpenAccount) {
+                                Text(
+                                    "Open Account to connect an optional Instagram session.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
                         }
                     }
                 }

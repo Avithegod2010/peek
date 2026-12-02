@@ -202,7 +202,7 @@ fun SettingsScreen(
                     value = settingsQuery,
                     onValueChange = { settingsQuery = it.take(40) },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search settings") },
+                    placeholder = { Text(stringResource(R.string.search_settings)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
@@ -680,19 +680,19 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmWipe = false },
             icon = { Icon(Icons.Rounded.DeleteSweep, contentDescription = null) },
-            title = { Text("Delete everything?") },
+            title = { Text(stringResource(R.string.settings_delete_title)) },
             text = {
-                Text("This removes every local follow, bookmark, download and cached image, and takes you back to the welcome screen. This cannot be undone.")
+                Text(stringResource(R.string.settings_delete_body))
             },
             confirmButton = {
                 TextButton(onClick = {
                     confirmWipe = false
                     viewModel.clearEverything()
                     haptics.error()
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmWipe = false }) { Text("Cancel") }
+                TextButton(onClick = { confirmWipe = false }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -719,7 +719,7 @@ fun SettingsScreen(
                         value = passphrase,
                         onValueChange = { passphrase = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Passphrase") },
+                        label = { Text(stringResource(R.string.common_passphrase)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                     )
@@ -742,7 +742,7 @@ fun SettingsScreen(
                 ) { Text(if (importing) "Restore" else "Export") }
             },
             dismissButton = {
-                TextButton(onClick = { backupAction = null }) { Text("Cancel") }
+                TextButton(onClick = { backupAction = null }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -939,7 +939,7 @@ private fun LanguagePicker() {
         "ja" to "日本語",
     )
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-        Text("App language", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.settings_app_language), style = MaterialTheme.typography.titleSmall)
         Text(
             "Translated navigation and disclaimers · Arabic switches the layout to RTL",
             style = MaterialTheme.typography.labelSmall,
@@ -1091,7 +1091,7 @@ private fun CustomAccentPicker(
             )
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("Custom accent", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.settings_custom_accent), style = MaterialTheme.typography.titleSmall)
                 Text(
                     if (current == null) "Off · using the palette or wallpaper" else "Overrides the palette accent",
                     style = MaterialTheme.typography.labelSmall,
@@ -1147,7 +1147,7 @@ private fun CustomAccentPicker(
                 OutlinedTextField(
                     value = hex,
                     onValueChange = { hex = it.take(9) },
-                    label = { Text("Hex") },
+                    label = { Text(stringResource(R.string.settings_hex)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
@@ -1169,7 +1169,7 @@ private fun CustomAccentPicker(
                         }
                     },
                     shape = RoundedCornerShape(14.dp),
-                ) { Text("Apply") }
+                ) { Text(stringResource(R.string.common_apply)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(
@@ -1180,7 +1180,7 @@ private fun CustomAccentPicker(
                             android.content.ClipData.newPlainText("Peek theme", json),
                         )
                     },
-                ) { Text("Copy theme") }
+                ) { Text(stringResource(R.string.settings_copy_theme)) }
                 TextButton(
                     onClick = {
                         val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
@@ -1202,7 +1202,7 @@ private fun CustomAccentPicker(
                         Regex("\"value\"\\s*:\\s*([0-9.]+)").find(text)
                             ?.groupValues?.getOrNull(1)?.toFloatOrNull()?.let { onValue(it) }
                     },
-                ) { Text("Paste theme") }
+                ) { Text(stringResource(R.string.settings_paste_theme)) }
             }
         }
     }
@@ -1213,7 +1213,7 @@ private fun FontScaleSlider(value: Float, onChange: (Float) -> Unit) {
     var local by remember(value) { mutableFloatStateOf(value) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Text size", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.settings_text_size), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.weight(1f))
             Text(
                 "${(local * 100).roundToInt()}%",
@@ -1235,7 +1235,7 @@ private fun SyncDepthSlider(value: Int, onChange: (Int) -> Unit) {
     var local by remember(value) { mutableFloatStateOf(value.toFloat()) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Details per profile", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.settings_details_per_profile), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.weight(1f))
             Text(
                 if (local.roundToInt() == 0) "Fast" else "${local.roundToInt()} latest",
