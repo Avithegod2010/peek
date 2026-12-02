@@ -68,6 +68,15 @@ space, and committed only after validation.
 
 - Version `1.7.0`, `versionCode` 10. Package id and signing key unchanged.
 - Room schema unchanged; upgrade over 1.6.0 is an in-place update.
+- Device pass on 2026-12-03: instrumented **18/18**, force-stop vault seal,
+  `FLAG_SECURE` A/B and a vc7 → vc10 data-preserving upgrade all passed. Live
+  Instagram, biometric/backup and signed-upgrade checks remain blocked by the
+  phone's VPN, the missing fingerprint touch and the absent signed build.
+- Fixed from that pass: the post action row now wraps instead of squeezing
+  "Add note" to one letter per line; internal `product_type` values render as
+  Post/Carousel/Reel/Video; download 4xx/5xx responses are classified as
+  login/blocked/server/unknown instead of "no connection", and the queue shows
+  the actionable message.
 - New JVM coverage for the container, cross-key restore, wrong passphrase,
   truncation, tampering, zip-slip, absolute paths, manifest mismatch, vault
   data-loss paths, playback cache, session isolation, login policy,

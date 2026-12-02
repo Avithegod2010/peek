@@ -8,11 +8,12 @@ Last updated: 2026-12-03
 | Branch | `release/v1.7.0` (local; pushed as a draft PR for CI) |
 | Base | `main` after PR #19/#20 and the duplicate-workflow cleanup |
 | Published release | `v1.6.0` (signed, versionCode 9) |
-| JVM suite | **119 tests, 0 failures, 5 skipped** (CI-only goldens), 1m55s |
-| Build | `assembleDebug` + `assembleRelease` successful; debug 23.79 MB, unsigned release 3.46 MB, both versionCode 10 / 1.7.0 |
+| JVM suite | **125 tests, 0 failures, 5 skipped** (CI-only goldens), 1m07s |
+| Build | `assembleDebug` + `assembleRelease` successful; debug 24.01 MB, unsigned release 3.46 MB (post-fix build) |
 | Instrumented compile | green (`compileDebugAndroidTestKotlin`, local and CI) |
-| Device verification | none in this phase yet; see `USER_ACTIONS.md` |
-| CI | Android checks, Gitleaks and cold-cache freshness pass on `e3290c1` |
+| Instrumented suite | **18/18 on SM-S942B / API 37, 2026-12-03** (clean `--no-build-cache` rebuild) |
+| Device verification | partial: force-stop, FLAG_SECURE, upgrade proxy and failure paths pass; live Instagram, biometric and backup paths blocked by the owner's VPN/fingerprint/session |
+| CI | Android checks, Gitleaks and cold-cache freshness pass on `e3290c1`; rerun pending the three post-verification fixes |
 
 ## Artifacts (local, git-ignored)
 
@@ -27,6 +28,42 @@ hash did not match. The metadata workflow regenerated the same hashes from
 Maven Central, the job was rerun, and all checks passed. No metadata change was
 needed.
 
+## Device verification (2026-12-03)
+
+Full evidence (screenshots, UI dumps, logs): `verification/2026-12-03/manual/`
+(git-ignored). Phone: SM-S942B / Android 17, wireless adb.
+
+| Check | Result |
+| --- | --- |
+| Build + unit tests + instrumented compile | pass |
+| Instrumented suite | **18/18** on a clean `--no-build-cache` rebuild |
+| Public browsing (cached) | pass: profile, grid, post, highlights render with no login wall |
+| Live Instagram fetches | **blocked by environment**: active DuckDuckGo VPN; login page `ERR_TIMED_OUT`, media 403; same URLs work from the PC |
+| Sign-in shell | pass: correct WebView and Instagram login URL; end-to-end blocked (no credentials, no network) |
+| Vault unlock / auto-lock | blocked: BiometricPrompt appears; needs the owner's finger |
+| Force-stop and reopen | pass: vault sealed, `cache/private_playback` empty |
+| Offline playback | blocked: no download possible while media returns 403 |
+| Download failure path | pass: no half-written post, queue shows the failure + Retry (message mapping improved after this run) |
+| Upgrade / data survival | pass as a **debug vc7 → vc10 proxy**: follow, cached post, theme and refresh setting survived |
+| `FLAG_SECURE` A/B | pass: private screens capture solid black, public screens capture normally |
+| Backup restore / wrong passphrase / biometric invalidation | blocked: need biometric unlock and a private item |
+
+The environment blocker is the phone's active `VPN:com.duckduckgo.mobile.android`
+(`tun1`, created 2026-12-02). It was left untouched. The owner must disable it
+or allow Instagram through before the live-network checks can pass.
+
+### Defects found during verification
+
+- **Fixed:** post action row collapsed "Add note" to one letter per line; raw
+  `product_type` leaked as "Carousel_container"; 4xx/5xx download errors were
+  reported as connectivity failures and the queue showed the raw message.
+- **Not a product bug:** two 17/18 instrumented runs were stale test bytecode
+  from the local Gradle build cache; a `--no-build-cache` rebuild is 18/18.
+- **Not v1.7.0:** the 1.4.0 debug build showed an indefinite refresh spinner;
+  v1.7.0 was usable in the same conditions.
+
+
+
 ## Phase log
 
 | Date | Change | State |
@@ -38,6 +75,8 @@ needed.
 | 2026-12-02 | Vault playback cache, transactional seal, local-file policy | implemented, auto-verified |
 | 2026-12-02 | Login WebView cookie/scheme hardening, Retry-After, parser fixtures | implemented, auto-verified |
 | 2026-12-03 | Independent security + code review; backup authorization, legacy-restore data loss, staging sweep and rollback fixes | implemented, auto-verified |
+| 2026-12-03 | Device pass: 18/18 instrumented, force-stop, FLAG_SECURE, upgrade proxy | verified |
+| 2026-12-03 | Post action row, product-type label, download error mapping fixed | implemented, auto-verified; layout checked on device |
 | 2026-12-03 | Docs, root policy, release notes, version metadata | completed |
 
 ## What is verified automatically
@@ -53,11 +92,16 @@ needed.
 
 ## What is not verified yet
 
-- Everything in `USER_ACTIONS.md`: portable restore on a second installation,
-  force-stop plaintext wipe, offline playback, network loss mid-download,
-  biometric invalidation, upgrade over signed 1.6.0.
-- CI lint and the Linux-recorded screenshot goldens (the local Windows run
-  cannot validate them; the first PR run will).
+- **Live Instagram networking on the phone**: the active DuckDuckGo VPN makes
+  Instagram time out (login page) or return 403 (media), while the same URLs
+  work from a PC. This blocks live browsing, downloads, sign-in, reels,
+  highlights and offline playback of a fresh download.
+- **Vault unlock and portable restore on hardware**: the BiometricPrompt appears
+  correctly but needs the owner's finger. Force-stop was verified with an empty
+  vault; a populated vault's playback-cache wipe still needs that touch.
+- **Signed 1.6.0 → 1.7.0 upgrade**: only the debug vc7 → vc10 proxy ran.
+- **CI lint and the Linux-recorded screenshot goldens**: green on the pre-fix
+  commit; the three post-verification fixes need a fresh CI run.
 - Native review of the five machine-authored translations (carry-over).
 
 ## Known environment facts

@@ -5,23 +5,27 @@ not a commit. Do not uninstall the only copy of your data for any of these.
 
 ## Outstanding right now
 
-The code phase is finished and the JVM suite is green. The release cannot be
-called READY until these device checks are done, roughly in priority order:
+The automated gates and the instrumented suite pass; the 2026-12-03 device pass
+verified force-stop, `FLAG_SECURE`, the upgrade proxy and the download failure
+path. These are the remaining blockers, in order:
 
-1. **Portable restore (step 7)** — the headline claim of 1.7.0. Export on one
-   install, import on another with the same passphrase.
-2. **Force-stop leaves no plaintext (step 4)**.
-3. **Offline playback (step 5)**.
-4. **Upgrade over signed 1.6.0 (step 10)**.
-5. **Wrong passphrase and corrupted backup (step 8)**.
-6. **Biometric invalidation (step 9)**.
-7. **Network loss mid-download (step 6)**.
-8. **Optional sign-in and sign-out (step 2)**.
-9. **Public browsing without signing in (step 1)**.
-10. **Vault auto-lock (step 3)**.
+1. **Turn off (or allow through) the DuckDuckGo VPN on the phone.** It is active
+   on `tun1` and Instagram fails through it: the login page times out and media
+   returns 403, while the same URLs work from a PC. This blocks live browsing,
+   downloads, sign-in, reels and highlights.
+2. **Fingerprint touch for the vault.** The BiometricPrompt appears correctly;
+   complete it, wait the 2-minute auto-lock and confirm it asks again.
+3. **Sign in on an account you control** (optional) and verify sign-out clears
+   the session and re-locks private surfaces.
+4. **Create a private download and a vault backup** (needs 2), then run the
+   export → second-install restore, wrong-passphrase and corrupted-file tests.
+5. **Remove/add one fingerprint** with a populated vault to confirm the
+   invalidation message.
+6. **Signed 1.6.0 → 1.7.0 upgrade** on a spare install. Only the debug
+   vc7 → vc10 proxy could run here.
 
 Do not uninstall the only copy of your data for any of these; use the debug
-install (`com.avi.peek.debug`) or a spare device.
+install (`com.avi.peek.debug`) or a spare device. The detailed steps are below.
 
 ## Planned manual tests (from the v1.7.0 brief)
 

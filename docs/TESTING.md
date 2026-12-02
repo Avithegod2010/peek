@@ -28,8 +28,8 @@ Covers:
 - media JSON helpers
 - screenshot baselines for the shared composables (see below)
 
-Last full run: **119 tests, 0 failures, 5 skipped** (the CI-only screenshot
-goldens) on 2026-12-03, `1m55s` on the 8 GB development machine.
+Last full run: **125 tests, 0 failures, 5 skipped** (the CI-only screenshot
+goldens) on 2026-12-03, `1m07s` on the 8 GB development machine.
 
 ## Screenshot baselines (JVM golden images)
 
@@ -95,9 +95,11 @@ device is attached.
 ./gradlew connectedDebugAndroidTest
 ```
 
-Last green run: **18/18 on SM-S942B / API 37, 2026-11-16**, run twice on the same
-install. `:app:compileDebugAndroidTestKotlin` is green on the v1.7.0 branch as
-part of CI, including the updated vault test.
+Last green run: **18/18 on SM-S942B / API 37, 2026-12-03** on a clean
+`--no-build-cache` rebuild (the two earlier 17/18 runs were stale test bytecode
+from the local Gradle build cache, not a product failure). The same device pass
+also verified `FLAG_SECURE` A/B and a debug-to-debug 1.4.0 → 1.7.0 upgrade with
+data intact. Details: `verification/2026-12-03/manual/RESULTS.md` (git-ignored).
 
 - `SecurityInstrumentedTest` — session cookie encryption, vault seal/open, metadata cipher, private access
 - `SecureDaoInstrumentedTest` — media/profile/comment/search ciphertext at rest, search dedupe, lock callback

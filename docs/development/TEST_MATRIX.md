@@ -1,5 +1,11 @@
 # Test matrix
 
+Device pass 2026-12-03 (SM-S942B / API 37): instrumented suite **18/18** on a
+clean `--no-build-cache` rebuild; force-stop and `FLAG_SECURE` A/B passed; the
+debug vc7 → vc10 upgrade kept data. Live-network, biometric and backup checks
+were blocked by the active VPN, the missing fingerprint touch and the absent
+signed 1.7.0 build. Evidence: `verification/2026-12-03/manual/RESULTS.md`.
+
 Columns: **JVM** = `./gradlew testDebugUnitTest`; **device** =
 `connectedDebugAndroidTest`; **manual** = `docs/development/USER_ACTIONS.md`;
 **CI** = what the GitHub workflows enforce. A named class exists in the repo; a
@@ -36,9 +42,9 @@ dash means there is no automated test for that claim yet.
 | Wrong key cannot open and writes no plaintext | `VaultStoreRobolectricTest` | — | — | yes |
 | `copySealedTo` streams the exact original bytes | `VaultStoreRobolectricTest` | — | — | yes |
 | Purge removes sealed and playback copies | `VaultStoreRobolectricTest` | — | — | yes |
-| Playback cache wiped on lock and cold start | repository wiring, not unit-tested | — | #4 | — |
+| Playback cache wiped on lock and cold start | repository wiring, not unit-tested | force-stop pass 2026-12-03 (empty vault) | #4 | — |
 | Biometric invalidation produces a clear error | — | `SecurityInstrumentedTest` | #9 | compile |
-| Force-stop leaves no playback plaintext | — | — | #4 | — |
+| Force-stop leaves no playback plaintext | — | pass 2026-12-03 with an empty vault; populated vault blocked on biometric | #4 | — |
 
 ## Imports and file handling
 
@@ -99,7 +105,7 @@ dash means there is no automated test for that claim yet.
 | --- | --- | --- | --- | --- |
 | 48dp icon targets | `IconTouchTargetJvmTest` | — | — | yes |
 | Shared composables match goldens | `ScreenshotBaselineTest` (CI only) | — | — | yes |
-| `FLAG_SECURE` on private screens | — | `ComponentUiTest` | #3 | compile |
+| `FLAG_SECURE` on private screens | — | `ComponentUiTest` + A/B pass 2026-12-03 | #3 | compile |
 | Clipboard clears after 60s | — | — | — | — |
 
 ## Performance

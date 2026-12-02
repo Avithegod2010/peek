@@ -51,10 +51,10 @@ pass over each file during export/verification.
 
 | Measurement | Value | Where |
 | --- | --- | --- |
-| Release APK (R8, resources shrunk, unsigned) | 3.46 MB | `app/build/outputs/apk/release/app-release-unsigned.apk`, 2026-12-03 |
-| Debug APK | 23.79 MB | `app/build/outputs/apk/debug/app-debug.apk`, 2026-12-03 |
-| Full JVM suite | 119 tests, 0 failures, 5 skipped (CI-only goldens), 1m55s | `:app:testDebugUnitTest`, 2026-12-03 |
-| Debug + release build from this tree | 20m 7s | local Gradle run, 8 GB machine |
+| Release APK (R8, resources shrunk, unsigned) | 3.46 MB | `app/build/outputs/apk/release/app-release-unsigned.apk`, 2026-12-03 (post-fix) |
+| Debug APK | 24.01 MB | `app/build/outputs/apk/debug/app-debug.apk`, 2026-12-03 (post-fix) |
+| Full JVM suite | 125 tests, 0 failures, 5 skipped (CI-only goldens), 1m07s | `:app:testDebugUnitTest`, 2026-12-03 |
+| Debug + release build from this tree | 5m 5s (incremental after the fixes); 20m 7s cold | local Gradle run, 8 GB machine |
 | Instrumented suite | 18/18, SM-S942B / API 37 | 2026-11-16 |
 
 The release APK is unsigned here because the signing environment is not part of
