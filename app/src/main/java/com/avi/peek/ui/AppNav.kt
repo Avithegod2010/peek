@@ -565,7 +565,10 @@ private fun MainScaffold(
                 )
             }
             composable("session-audit") {
-                SessionAuditScreen(onBack = { navController.popBackStack() })
+                SessionAuditScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenAccount = { navController.navigate("account") },
+                )
             }
             composable("private-feed") {
                 PrivateFeedScreen(
