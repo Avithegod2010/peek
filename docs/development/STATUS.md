@@ -9,10 +9,23 @@ Last updated: 2026-12-03
 | Base | `main` after PR #19/#20 and the duplicate-workflow cleanup |
 | Published release | `v1.6.0` (signed, versionCode 9) |
 | JVM suite | **119 tests, 0 failures, 5 skipped** (CI-only goldens), 1m55s |
-| Build | `assembleDebug` + `assembleRelease` successful; debug 23.79 MB, unsigned release 3.46 MB |
-| Instrumented compile | green (`compileDebugAndroidTestKotlin`) |
+| Build | `assembleDebug` + `assembleRelease` successful; debug 23.79 MB, unsigned release 3.46 MB, both versionCode 10 / 1.7.0 |
+| Instrumented compile | green (`compileDebugAndroidTestKotlin`, local and CI) |
 | Device verification | none in this phase yet; see `USER_ACTIONS.md` |
-| CI | unit tests + debug build + lint + goldens + secret scan; first run pending push |
+| CI | Android checks, Gitleaks and cold-cache freshness pass on `e3290c1` |
+
+## Artifacts (local, git-ignored)
+
+- `app/build/outputs/apk/debug/app-debug.apk` — debug-signed, `com.avi.peek.debug`, versionCode 10, installable for the manual pass.
+- `app/build/outputs/apk/release/app-release-unsigned.apk` — R8/release pipeline, unsigned because the signing environment is not in the repo; this is a size/release-path check, not a distributable.
+- The signed release is produced by `.github/workflows/release.yml` on a `v*` tag.
+
+The first CI run failed on a transient dependency-verification mismatch: the
+cold runner resolved a Kotlin plugin-marker POM from the Gradle Plugin Portal
+(a different byte-identical-content POM than Maven Central) and the recorded
+hash did not match. The metadata workflow regenerated the same hashes from
+Maven Central, the job was rerun, and all checks passed. No metadata change was
+needed.
 
 ## Phase log
 
