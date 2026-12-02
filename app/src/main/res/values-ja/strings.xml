@@ -236,4 +236,15 @@
     <string name="settings_paste_theme">テーマを貼り付け</string>
     <string name="settings_text_size">文字サイズ</string>
     <string name="settings_details_per_profile">プロフィールごとの詳細</string>
+    <string name="account_session_audit">セッション監査</string>
+    <string name="account_unlock">ロック解除</string>
+    <string name="account_delete_private">プライベートなダウンロードとキャッシュを削除</string>
+    <string name="account_manual_session">詳細設定: 手動セッション</string>
+    <string name="account_cookie_label">sessionid または Cookie ヘッダー</string>
+    <string name="account_connect">セッションを接続</string>
+    <string name="account_terms">Instagram の利用規約</string>
+    <string name="account_working">処理中…</string>
+    <string name="account_reconnect">再接続</string>
+    <string name="account_check">セッションを確認</string>
+    <string name="account_sign_in">Instagram にサインイン</string>
 </resources>

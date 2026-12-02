@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +61,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.avi.peek.R
 import com.avi.peek.data.local.AccountState
 import com.avi.peek.data.local.SessionHealth
 import com.avi.peek.data.repo.SessionAudit
@@ -275,7 +277,7 @@ fun AccountScreen(
                         Icon(Icons.Rounded.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Session audit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.account_session_audit), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
                                 audit?.let {
                                     "${it.cookieNames.size} cookie names · ${it.state.health.name.lowercase()}"
@@ -284,7 +286,7 @@ fun AccountScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = onOpenAudit) { Text("Open") }
+                        TextButton(onClick = onOpenAudit) { Text(stringResource(R.string.vault_open)) }
                     }
                     if (audit?.lastError != null) {
                         Spacer(Modifier.height(8.dp))
@@ -311,7 +313,7 @@ fun AccountScreen(
                         Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Private vault", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.vault_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
                                 "Private downloads are sealed with your device key",
                                 style = MaterialTheme.typography.labelSmall,
@@ -328,7 +330,7 @@ fun AccountScreen(
                         ) {
                             Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Unlock")
+                            Text(stringResource(R.string.account_unlock))
                         }
                         OutlinedButton(
                             onClick = viewModel::sealVault,
@@ -337,13 +339,13 @@ fun AccountScreen(
                         ) {
                             Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Seal")
+                            Text(stringResource(R.string.vault_seal))
                         }
                     }
                     TextButton(onClick = viewModel::purgePrivate) {
                         Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(5.dp))
-                        Text("Delete private downloads & cache")
+                        Text(stringResource(R.string.account_delete_private))
                     }
                 }
             }
@@ -358,7 +360,7 @@ fun AccountScreen(
                         Icon(Icons.Rounded.Key, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Advanced: manual session", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.account_manual_session), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
                                 "Fallback when Instagram blocks the in-app login",
                                 style = MaterialTheme.typography.labelSmall,
@@ -381,7 +383,7 @@ fun AccountScreen(
                             value = manualCookie,
                             onValueChange = { manualCookie = it },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("sessionid or cookie header") },
+                            label = { Text(stringResource(R.string.account_cookie_label)) },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             shape = RoundedCornerShape(16.dp),
@@ -395,7 +397,7 @@ fun AccountScreen(
                                 showManual = false
                             },
                             shape = RoundedCornerShape(16.dp),
-                        ) { Text("Connect session") }
+                        ) { Text(stringResource(R.string.account_connect)) }
                     }
                 }
             }
@@ -466,7 +468,7 @@ fun AccountScreen(
                     ) {
                         Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(5.dp))
-                        Text("Instagram's terms")
+                        Text(stringResource(R.string.account_terms))
                     }
                 }
             }
@@ -558,7 +560,7 @@ private fun AccountStatusCard(
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("Working…", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.account_working), style = MaterialTheme.typography.labelMedium)
                 }
             } else if (account.signedIn) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -567,13 +569,13 @@ private fun AccountStatusCard(
                             onClick = onSignIn,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(16.dp),
-                        ) { Text("Reconnect") }
+                        ) { Text(stringResource(R.string.account_reconnect)) }
                     } else {
                         OutlinedButton(
                             onClick = onRefresh,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(16.dp),
-                        ) { Text("Check session") }
+                        ) { Text(stringResource(R.string.account_check)) }
                     }
                     Button(
                         onClick = onSignOut,
@@ -582,7 +584,7 @@ private fun AccountStatusCard(
                     ) {
                         Icon(Icons.Rounded.Logout, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Sign out")
+                        Text(stringResource(R.string.security_sign_out))
                     }
                 }
             } else {
@@ -593,7 +595,7 @@ private fun AccountStatusCard(
                 ) {
                     Icon(Icons.Rounded.AccountCircle, contentDescription = null, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Sign in to Instagram")
+                    Text(stringResource(R.string.account_sign_in))
                 }
             }
         }

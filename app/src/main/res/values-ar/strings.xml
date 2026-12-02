@@ -311,4 +311,15 @@
     <string name="settings_paste_theme">لصق السمة</string>
     <string name="settings_text_size">حجم النص</string>
     <string name="settings_details_per_profile">التفاصيل لكل ملف</string>
+    <string name="account_session_audit">تدقيق الجلسة</string>
+    <string name="account_unlock">فتح القفل</string>
+    <string name="account_delete_private">حذف التنزيلات والذاكرة المؤقتة الخاصة</string>
+    <string name="account_manual_session">متقدم: جلسة يدوية</string>
+    <string name="account_cookie_label">sessionid أو رأس ملف تعريف الارتباط</string>
+    <string name="account_connect">ربط الجلسة</string>
+    <string name="account_terms">شروط Instagram</string>
+    <string name="account_working">جارٍ العمل…</string>
+    <string name="account_reconnect">إعادة الاتصال</string>
+    <string name="account_check">التحقق من الجلسة</string>
+    <string name="account_sign_in">تسجيل الدخول إلى Instagram</string>
 </resources>
