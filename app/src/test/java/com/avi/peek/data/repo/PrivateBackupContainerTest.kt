@@ -69,7 +69,7 @@ class PrivateBackupContainerTest {
             db = null,
             vault = vault,
             store = store,
-            requireUnlocked = { true },
+            authorize = { true },
         )
 
     private fun entity(code: String) = MediaEntity(
@@ -326,6 +326,164 @@ class PrivateBackupContainerTest {
         assertTrue(restored.skippedFiles >= 1)
         assertTrue(store.items.isEmpty())
         assertFalse(File(context.filesDir, "private_vault/CODE1").exists())
+    }
+
+    @Test
+    fun importIsRefusedWithoutAnAuthorizationGrant() = runBlocking {
+        val vault = VaultStore(context, requireUserAuth = false, keys = StaticVaultKeyProvider(keyA))
+        val store = FakeStore()
+        val source = sourceDir("no-auth")
+        vault.sealFile("CODE1", File(source, "image_0.jpg").apply { writeBytes(ByteArray(100)) })
+        store.upsert(entity("CODE1"))
+        val backup = File(context.cacheDir, "backup-test/no-auth.peekvault")
+        backup.parentFile?.mkdirs()
+        manager(vault, store).exportTo(Uri.fromFile(backup), passphrase)
+
+        File(context.filesDir, "private_vault").deleteRecursively()
+        val fresh = FakeStore()
+        val locked = PrivateBackupManager(
+            context = context,
+            db = null,
+            vault = VaultStore(context, requireUserAuth = false, keys = StaticVaultKeyProvider(keyB)),
+            store = fresh,
+            authorize = { false },
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { locked.importFrom(Uri.fromFile(backup), passphrase) }
+        }
+        assertTrue(fresh.items.isEmpty())
+    }
+
+    @Test
+    fun aTruncatedAeadTailIsRejectedEvenWhenTheZipLooksComplete() = runBlocking {
+        val vault = VaultStore(context, requireUserAuth = false, keys = StaticVaultKeyProvider(keyA))
+        val store = FakeStore()
+        val source = sourceDir("tail")
+        vault.sealFile("CODE1", File(source, "image_0.jpg").apply { writeBytes(ByteArray(2_000)) })
+        store.upsert(entity("CODE1"))
+        val backup = File(context.cacheDir, "backup-test/tail.peekvault")
+        backup.parentFile?.mkdirs()
+        manager(vault, store).exportTo(Uri.fromFile(backup), passphrase)
+
+        // Remove the last 10 bytes: the zip still contains every entry and the
+        // manifest, but the authenticated final chunk is incomplete.
+        val bytes = backup.readBytes()
+        val damaged = File(context.cacheDir, "backup-test/tail-damaged.peekvault")
+        damaged.writeBytes(bytes.copyOf(bytes.size - 10))
+        val fresh = FakeStore()
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                manager(
+                    VaultStore(context, requireUserAuth = false, keys = StaticVaultKeyProvider(keyB)),
+                    fresh,
+                ).importFrom(Uri.fromFile(damaged), passphrase)
+            }
+        }
+        assertTrue(fresh.items.isEmpty())
+    }
+
+    @Test
+    fun aForeignVersionTwoBackupDoesNotDestroyLocalMedia() = runBlocking {
+        val vault = VaultStore(context, requireUserAuth = false, keys = StaticVaultKeyProvider(keyA))
+        val localBytes = "LOCAL-SEALED-IMAGE".toByteArray()
+        val local = File(sourceDir("local"), "image_0.jpg").apply { writeBytes(localBytes) }
+        vault.sealFile("CODE1", local)
+        local.delete()
+        val store = FakeStore()
+        store.upsert(entity("CODE1"))
+
+        val foreignBytes = sealWith(
+            "FOREIGN-IMAGE".toByteArray(),
+            ByteArray(32) { 0x55 },
+        )
+        val legacy = LegacyPrivateBackupData(
+            media = listOf(PrivateMediaRecord(code = "CODE1", username = "private_person")),
+            files = listOf(
+                LegacyPrivateFileRecord(
+                    code = "CODE1",
+                    name = "image_0.jpg.vault",
+                    dataBase64 = Base64.getEncoder().encodeToString(foreignBytes),
+                ),
+            ),
+        )
+        val backup = File(context.cacheDir, "backup-test/foreign.peekvault")
+        backup.parentFile?.mkdirs()
+        backup.writeBytes(
+            BackupCrypto.encrypt(
+                json.encodeToString(LegacyPrivateBackupData.serializer(), legacy).toByteArray(),
+                passphrase.toCharArray(),
+            ),
+        )
+
+        val restored = manager(vault, store).importFrom(Uri.fromFile(backup), passphrase)
+        assertEquals(0, restored.posts)
+        assertTrue(restored.skippedFiles >= 1)
+
+        // The local sealed media is untouched and still opens with its own key.
+        assertTrue(vault.hasSealed("CODE1"))
+        vault.clearPlayback()
+        vault.open(listOf("CODE1"))
+        assertArrayEquals(localBytes, File(vault.playbackDir("CODE1"), "image_0.jpg").readBytes())
+    }
+
+    @Test
+    fun aLockedKeyAbortsALegacyImportWithoutTouchingMedia() = runBlocking {
+        val working = VaultStore(context, requireUserAuth = false, keys = StaticVaultKeyProvider(keyA))
+        val localBytes = "STILL-HERE".toByteArray()
+        val local = File(sourceDir("locked"), "image_0.jpg").apply { writeBytes(localBytes) }
+        working.sealFile("CODE1", local)
+        local.delete()
+
+        val sealedBytes = File(context.filesDir, "private_vault/CODE1/image_0.jpg.vault").readBytes()
+        val legacy = LegacyPrivateBackupData(
+            media = listOf(PrivateMediaRecord(code = "CODE1", username = "private_person")),
+            files = listOf(
+                LegacyPrivateFileRecord(
+                    code = "CODE1",
+                    name = "image_0.jpg.vault",
+                    dataBase64 = Base64.getEncoder().encodeToString(sealedBytes),
+                ),
+            ),
+        )
+        val backup = File(context.cacheDir, "backup-test/locked.peekvault")
+        backup.parentFile?.mkdirs()
+        backup.writeBytes(
+            BackupCrypto.encrypt(
+                json.encodeToString(LegacyPrivateBackupData.serializer(), legacy).toByteArray(),
+                passphrase.toCharArray(),
+            ),
+        )
+
+        val locked = VaultStore(
+            context,
+            requireUserAuth = false,
+            keys = object : VaultKeyProvider {
+                override fun key(): javax.crypto.SecretKey =
+                    throw android.security.keystore.UserNotAuthenticatedException("locked")
+
+                override fun legacyKey(): javax.crypto.SecretKey? = null
+            },
+        )
+        assertThrows(VaultLockedException::class.java) {
+            runBlocking {
+                manager(locked, FakeStore()).importFrom(Uri.fromFile(backup), passphrase)
+            }
+        }
+
+        // Nothing was removed; the original still opens with its real key.
+        assertTrue(working.hasSealed("CODE1"))
+        val playback = File(working.playbackDir("CODE1"), "image_0.jpg")
+        working.open(listOf("CODE1"))
+        assertArrayEquals(localBytes, playback.readBytes())
+    }
+
+    private fun sealWith(plain: ByteArray, key: ByteArray): ByteArray {
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(
+            javax.crypto.Cipher.ENCRYPT_MODE,
+            javax.crypto.spec.SecretKeySpec(key, "AES"),
+        )
+        return cipher.iv + cipher.doFinal(plain)
     }
 
     private fun manifestJson(

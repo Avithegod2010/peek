@@ -252,6 +252,11 @@ class InstagramLoginActivity : ComponentActivity() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         runCatching {
+            // Also covers a back press: finishWithCookies/finishCancelled may
+            // not have run, and a captured sessionid must not stay in the
+            // WebView's plaintext cookie store.
+            CookieManager.getInstance().removeAllCookies(null)
+            CookieManager.getInstance().flush()
             webView.stopLoading()
             webView.destroy()
         }

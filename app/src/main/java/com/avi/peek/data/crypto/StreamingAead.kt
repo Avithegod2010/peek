@@ -191,43 +191,40 @@ object StreamingAead {
         }
 
         private fun fill(): Boolean {
-            if (plainStart < plainEnd) return true
-            if (done) return false
-            val length = readInt(`in`) ?: throw EOFException("The encrypted stream ended mid-chunk")
-            if (length < TAG_BYTES || length > MAX_CHUNK_CIPHERTEXT) {
-                throw IOException("Damaged encrypted stream")
-            }
-            val flag = `in`.read()
-            if (flag != 0 && flag != 1) throw IOException("Damaged encrypted stream")
-            val final = flag == 1
-            val ciphertext = ByteArray(length)
-            readFully(`in`, ciphertext)
-            val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(
-                Cipher.DECRYPT_MODE,
-                key,
-                GCMParameterSpec(TAG_BITS, nonce(prefix, counter)),
-            )
-            cipher.updateAAD(associatedData(counter, final))
-            val cleartext = try {
-                cipher.doFinal(ciphertext)
-            } catch (e: GeneralSecurityException) {
-                throw IOException("The encrypted stream failed its integrity check", e)
-            }
-            java.util.Arrays.fill(ciphertext, 0)
-            plainStart = 0
-            plainEnd = cleartext.size
-            System.arraycopy(cleartext, 0, plain, 0, cleartext.size)
-            java.util.Arrays.fill(cleartext, 0)
-            counter++
-            if (final) {
-                done = true
-                // Anything after the final chunk is not part of this container.
-                if (`in`.read() != -1) throw IOException("Trailing data after the encrypted stream")
-            }
-            if (plainEnd == 0) {
+            while (plainStart >= plainEnd) {
                 if (done) return false
-                return fill()
+                val length = readInt(`in`) ?: throw EOFException("The encrypted stream ended mid-chunk")
+                if (length < TAG_BYTES || length > MAX_CHUNK_CIPHERTEXT) {
+                    throw IOException("Damaged encrypted stream")
+                }
+                val flag = `in`.read()
+                if (flag != 0 && flag != 1) throw IOException("Damaged encrypted stream")
+                val final = flag == 1
+                val ciphertext = ByteArray(length)
+                readFully(`in`, ciphertext)
+                val cipher = Cipher.getInstance(TRANSFORMATION)
+                cipher.init(
+                    Cipher.DECRYPT_MODE,
+                    key,
+                    GCMParameterSpec(TAG_BITS, nonce(prefix, counter)),
+                )
+                cipher.updateAAD(associatedData(counter, final))
+                val cleartext = try {
+                    cipher.doFinal(ciphertext)
+                } catch (e: GeneralSecurityException) {
+                    throw IOException("The encrypted stream failed its integrity check", e)
+                }
+                java.util.Arrays.fill(ciphertext, 0)
+                plainStart = 0
+                plainEnd = cleartext.size
+                System.arraycopy(cleartext, 0, plain, 0, cleartext.size)
+                java.util.Arrays.fill(cleartext, 0)
+                counter++
+                if (final) {
+                    done = true
+                    // Anything after the final chunk is not part of this container.
+                    if (`in`.read() != -1) throw IOException("Trailing data after the encrypted stream")
+                }
             }
             return true
         }

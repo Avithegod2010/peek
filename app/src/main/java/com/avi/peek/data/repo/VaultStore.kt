@@ -74,7 +74,10 @@ class VaultStore(
     fun playbackFiles(code: String): List<File> =
         playbackDir(code).listFiles()?.filter { it.isFile }.orEmpty()
 
-    fun playbackPath(code: String, name: String): File = File(playbackDir(code), name)
+    fun playbackPath(code: String, name: String): File {
+        requireSafeName(name)
+        return File(playbackDir(code), name)
+    }
 
     /**
      * Encrypts every plaintext file for [code] that still lives under
@@ -99,12 +102,11 @@ class VaultStore(
                     written += target
                 }
             } catch (e: Exception) {
-                // Sources are still intact; remove half-written destinations so a
-                // retry starts clean. Never touch a previously sealed copy of the
-                // same file: those are the only copies left after an earlier seal.
-                written.forEach { target ->
-                    if (files.none { "${it.name}.vault" == target.name }) target.delete()
-                }
+                // Sources are still intact; remove the destinations this call
+                // created so a retry starts clean. Any pre-existing sealed copy
+                // of the same name was overwritten by the successful files
+                // above, but the plaintext source for it still exists.
+                written.forEach { runCatching { it.delete() } }
                 throw e
             }
             files.forEach { it.delete() }
@@ -143,6 +145,7 @@ class VaultStore(
     /** Encrypts one file into the vault and returns the sealed file. */
     suspend fun sealFile(code: String, source: File): File = withContext(Dispatchers.IO) {
         require(source.isFile) { "Nothing to seal" }
+        requireSafeName(source.name)
         val destination = File(root, safeSegment(code)).apply { mkdirs() }
         val target = File(destination, "${source.name}.vault")
         val temporary = File(destination, "${source.name}.vault.tmp")
@@ -157,6 +160,7 @@ class VaultStore(
     /** Streams a sealed file, decrypted, to [sink] without writing plaintext. */
     suspend fun copySealedTo(code: String, name: String, sink: OutputStream): Boolean =
         withContext(Dispatchers.IO) {
+            requireSafeName(name)
             val source = File(root, safeSegment(code)).resolve(name + ".vault")
             if (!source.isFile) return@withContext false
             val key = keys.key()
@@ -178,11 +182,42 @@ class VaultStore(
      * Used when importing a v2 backup, whose files are sealed with the *other*
      * installation's Keystore key.
      */
-    suspend fun canDecrypt(code: String): Boolean = withContext(Dispatchers.IO) {
-        val files = vaultFiles(code)
+    suspend fun canDecrypt(code: String): Boolean = canDecryptFiles(vaultFiles(code))
+
+    /**
+     * Checks a set of sealed files that are *not* in the vault yet, without
+     * touching any live media. A locked key is surfaced as [VaultLockedException]
+     * instead of being reported as "wrong key": the two need different advice.
+     */
+    suspend fun canDecryptFiles(files: List<File>): Boolean = withContext(Dispatchers.IO) {
         if (files.isEmpty()) return@withContext false
+        val key = try {
+            keys.key()
+        } catch (e: UserNotAuthenticatedException) {
+            throw VaultLockedException(
+                "Unlock private content again before restoring this older backup.",
+                e,
+            )
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            throw VaultLockedException("Biometrics changed, so the old vault key was invalidated.", e)
+        }
         files.all { file ->
-            runCatching { decryptInto(file, OutputStream.nullOutputStream(), keys.key()) }.isSuccess
+            try {
+                decryptInto(file, NullSink, key)
+                true
+            } catch (e: UserNotAuthenticatedException) {
+                throw VaultLockedException(
+                    "Unlock private content again before restoring this older backup.",
+                    e,
+                )
+            } catch (e: KeyPermanentlyInvalidatedException) {
+                throw VaultLockedException(
+                    "Biometrics changed, so the old vault key was invalidated.",
+                    e,
+                )
+            } catch (e: Exception) {
+                false
+            }
         }
     }
 
@@ -190,6 +225,9 @@ class VaultStore(
     fun clearPlayback() {
         playbackRoot.deleteRecursively()
         playbackRoot.mkdirs()
+        // A killed restore leaves its staging directory behind; that is private
+        // plaintext too, so every lock and cold start sweeps it.
+        File(appContext.cacheDir, RESTORE_DIR).deleteRecursively()
     }
 
     fun clearPlayback(code: String) {
@@ -321,8 +359,18 @@ class VaultStore(
     private fun safeHash(raw: String): String =
         "m_" + raw.hashCode().toUInt().toString(16)
 
+    private fun requireSafeName(name: String) {
+        require(name.matches(SAFE_SEGMENT)) { "Unsafe vault file name" }
+    }
+
+    private object NullSink : OutputStream() {
+        override fun write(b: Int) = Unit
+        override fun write(b: ByteArray, off: Int, len: Int) = Unit
+    }
+
     private companion object {
         const val PLAYBACK_DIR = "private_playback"
+        const val RESTORE_DIR = "vault_restore"
         const val BUFFER_BYTES = 64 * 1024
         const val IV_BYTES = 12
         const val TAG_BITS = 128

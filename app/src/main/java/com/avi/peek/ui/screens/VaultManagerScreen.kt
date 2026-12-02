@@ -53,6 +53,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.avi.peek.data.repo.BackupAccess
 import com.avi.peek.data.repo.VaultEntry
 import com.avi.peek.di.ServiceLocator
 import com.avi.peek.ui.SimpleViewModelFactory
@@ -255,6 +256,10 @@ fun VaultManagerScreen(
                 modifier = Modifier.weight(1f),
                 onClick = {
                     unlock {
+                        // The picker backgrounds Peek, which re-locks private
+                        // content; this one-shot grant is what authorises the
+                        // operation after the biometric has already passed.
+                        BackupAccess.grant()
                         PrivateAccess.reveal()
                         exportLauncher.launch("peek-private-vault.peekvault")
                     }
@@ -265,6 +270,7 @@ fun VaultManagerScreen(
                 modifier = Modifier.weight(1f),
                 onClick = {
                     unlock {
+                        BackupAccess.grant()
                         PrivateAccess.reveal()
                         importLauncher.launch(arrayOf("application/octet-stream", "application/json"))
                     }

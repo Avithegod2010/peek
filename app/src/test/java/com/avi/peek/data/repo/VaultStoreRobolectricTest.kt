@@ -92,6 +92,7 @@ class VaultStoreRobolectricTest {
         }
         assertTrue(first.exists())
         assertTrue(second.exists())
+        assertFalse("a failed seal must not leave a half-written sealed copy", vault.hasSealed("CODE1"))
     }
 
     @Test
@@ -132,6 +133,18 @@ class VaultStoreRobolectricTest {
         assertTrue(vault.copySealedTo("CODE1", "video_0.mp4", out))
         assertArrayEquals(plain, out.toByteArray())
         assertEquals(plain.size.toLong(), vault.sizeFor("CODE1") - 28)
+    }
+
+    @Test
+    fun clearPlaybackAlsoSweepsACrashedRestoreStagingDirectory() {
+        val vault = VaultStore(context, requireUserAuth = false, keys = StaticVaultKeyProvider(key))
+        val staging = File(context.cacheDir, "vault_restore/crashed")
+        staging.mkdirs()
+        File(staging, "private.jpg").writeBytes(byteArrayOf(1, 2, 3))
+        assertTrue(staging.exists())
+
+        vault.clearPlayback()
+        assertFalse(staging.exists())
     }
 
     @Test

@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.avi.peek.di.ServiceLocator
+import com.avi.peek.util.PrivateAccess
 import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 
@@ -23,7 +24,11 @@ class SyncWorker(
             if (!settings.backgroundSync) return Result.success()
             val report = ServiceLocator.repository.syncAll(force = true) ?: return Result.success()
             if (settings.notifications) {
-                val privateNames = if (settings.privateContentHidden) {
+                // A lock-screen notification is a pre-unlock surface. Private
+                // usernames stay out of it unless private content is revealed
+                // right now, not only when panic mode happens to be on.
+                val hidePrivate = settings.privateContentHidden || !PrivateAccess.isRevealed()
+                val privateNames = if (hidePrivate) {
                     ServiceLocator.repository.following.first()
                         .filter { it.isPrivate }
                         .map { it.username }

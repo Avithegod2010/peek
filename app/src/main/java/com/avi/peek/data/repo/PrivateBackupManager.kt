@@ -16,6 +16,7 @@ import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FilterOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.PushbackInputStream
@@ -136,7 +137,7 @@ class PrivateBackupManager(
     db: PeekDatabase? = null,
     private val vault: VaultStore = VaultStore(context),
     private val store: BackupMediaStore = RoomBackupMediaStore(requireNotNull(db)),
-    private val requireUnlocked: () -> Boolean = { PrivateAccess.isRevealed() },
+    private val authorize: () -> Boolean = { BackupAccess.consume() || PrivateAccess.isRevealed() },
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val vaultRoot = File(context.filesDir, "private_vault")
@@ -145,7 +146,7 @@ class PrivateBackupManager(
 
     suspend fun exportTo(uri: Uri, passphrase: String): BackupSummary = withContext(Dispatchers.IO) {
         require(passphrase.isNotBlank()) { "Choose a backup passphrase" }
-        require(requireUnlocked()) {
+        require(authorize()) {
             "Unlock private content before exporting a vault backup."
         }
         val media = store.privateDownloaded()
@@ -206,7 +207,9 @@ class PrivateBackupManager(
                             )
                         }
                         if (exported.isEmpty()) {
-                            skippedPosts++
+                            // Every file failed and is already counted in
+                            // skippedFiles; do not count the post again.
+                            return@forEach
                         } else {
                             records += item.toRecord()
                             entries += exported
@@ -220,7 +223,13 @@ class PrivateBackupManager(
             }
         } catch (e: Exception) {
             // Do not leave a half-written file that looks like a usable backup.
-            runCatching { context.contentResolver.delete(uri, null, null) }
+            runCatching {
+                if (android.provider.DocumentsContract.isDocumentUri(context, uri)) {
+                    android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri)
+                } else {
+                    context.contentResolver.delete(uri, null, null)
+                }
+            }
             throw e
         }
         BackupSummary(
@@ -233,7 +242,7 @@ class PrivateBackupManager(
 
     suspend fun importFrom(uri: Uri, passphrase: String): RestoreSummary = withContext(Dispatchers.IO) {
         require(passphrase.isNotBlank()) { "Enter the backup passphrase" }
-        require(requireUnlocked()) {
+        require(authorize()) {
             "Unlock private content before restoring a vault backup."
         }
         val staging = File(context.cacheDir, "vault_restore/${UUID.randomUUID()}")
@@ -241,23 +250,29 @@ class PrivateBackupManager(
         try {
             val input = context.contentResolver.openInputStream(uri)
                 ?: error("Could not read that file")
-            input.use { raw ->
-                val decrypted = BackupCrypto.decryptingStream(
-                    raw,
-                    passphrase.toCharArray(),
-                    MAX_TOTAL_BYTES + MAX_MANIFEST_BYTES + SLACK_BYTES,
-                )
-                val pushback = PushbackInputStream(BufferedInputStream(decrypted), 2)
-                val signature = ByteArray(2)
-                var read = 0
-                while (read < 2) {
-                    val step = pushback.read(signature, read, 2 - read)
-                    if (step <= 0) throw IllegalArgumentException("That backup is empty or truncated")
-                    read += step
+            try {
+                input.use { raw ->
+                    val decrypted = BackupCrypto.decryptingStream(
+                        raw,
+                        passphrase.toCharArray(),
+                        MAX_TOTAL_BYTES + MAX_MANIFEST_BYTES + SLACK_BYTES,
+                    )
+                    val pushback = PushbackInputStream(BufferedInputStream(decrypted), 2)
+                    val signature = ByteArray(2)
+                    var read = 0
+                    while (read < 2) {
+                        val step = pushback.read(signature, read, 2 - read)
+                        if (step <= 0) throw IllegalArgumentException("That backup is empty or truncated")
+                        read += step
+                    }
+                    pushback.unread(signature)
+                    val isZip = signature[0] == 'P'.code.toByte() && signature[1] == 'K'.code.toByte()
+                    if (isZip) restoreZip(pushback, staging) else restoreLegacy(pushback, staging)
                 }
-                pushback.unread(signature)
-                val isZip = signature[0] == 'P'.code.toByte() && signature[1] == 'K'.code.toByte()
-                if (isZip) restoreZip(pushback, staging) else restoreLegacy(pushback, staging)
+            } catch (e: IOException) {
+                // Truncated ciphertext, a bad tag or a broken zip all mean the
+                // same thing to the user; none of them is a network problem.
+                throw IllegalArgumentException("That backup is truncated or damaged", e)
             }
         } finally {
             staging.deleteRecursively()
@@ -275,61 +290,74 @@ class PrivateBackupManager(
         val staged = LinkedHashMap<String, File>()
         val seen = HashSet<String>()
 
-        ZipInputStream(input).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
-                entries++
-                if (entries > MAX_ENTRIES) throw IllegalArgumentException("That backup has too many entries")
-                val name = entry.name
-                if (name == MANIFEST) {
-                    val bytes = readBounded(zip, MAX_MANIFEST_BYTES, "manifest")
-                    manifest = runCatching {
-                        json.decodeFromString(PrivateBackupManifest.serializer(), bytes.toString(Charsets.UTF_8))
-                    }.getOrElse {
-                        throw IllegalArgumentException("That doesn't look like a Peek private vault backup")
-                    }
-                    zip.closeEntry()
-                    continue
+        val zip = ZipInputStream(input)
+        while (true) {
+            val entry = zip.nextEntry ?: break
+            entries++
+            if (entries > MAX_ENTRIES) throw IllegalArgumentException("That backup has too many entries")
+            val name = entry.name
+            if (name == MANIFEST) {
+                val bytes = readBounded(zip, MAX_MANIFEST_BYTES, "manifest")
+                manifest = runCatching {
+                    json.decodeFromString(PrivateBackupManifest.serializer(), bytes.toString(Charsets.UTF_8))
+                }.getOrElse {
+                    throw IllegalArgumentException("That doesn't look like a Peek private vault backup")
                 }
-                val parts = name.split('/')
-                if (parts.size != 3 || parts[0] != MEDIA_DIR) {
-                    throw IllegalArgumentException("That backup contains an unexpected entry")
-                }
-                val code = safeSegment(parts[1])
-                val fileName = safeSegment(parts[2])
-                if (code == null || fileName == null) {
-                    throw IllegalArgumentException("That backup contains an unsafe file name")
-                }
-                val key = "$code/$fileName"
-                if (!seen.add(key)) throw IllegalArgumentException("That backup repeats a file")
-                val target = File(mediaRoot, "$code/$fileName")
-                ensureInside(target, mediaRoot)
-                if (!target.parentFile!!.mkdirs() && target.parentFile?.exists() != true) {
-                    error("Could not create the restore directory")
-                }
-                var written = 0L
-                target.outputStream().buffered().use { sink ->
-                    val buffer = ByteArray(BUFFER_BYTES)
-                    while (true) {
-                        val step = zip.read(buffer)
-                        if (step <= 0) break
-                        written += step
-                        if (written > MAX_FILE_BYTES) {
-                            throw IllegalArgumentException("That backup contains a file that is too large")
-                        }
-                        totalBytes += step
-                        if (totalBytes > MAX_TOTAL_BYTES) {
-                            throw IllegalArgumentException("That backup is larger than Peek will restore")
-                        }
-                        sink.write(buffer, 0, step)
-                    }
-                }
-                if (totalBytes > freeSpace() - FREE_SPACE_MARGIN) {
-                    throw IllegalStateException("There is not enough free space to restore this backup.")
-                }
-                staged[key] = target
                 zip.closeEntry()
+                continue
             }
+            val parts = name.split('/')
+            if (parts.size != 3 || parts[0] != MEDIA_DIR) {
+                throw IllegalArgumentException("That backup contains an unexpected entry")
+            }
+            val code = safeSegment(parts[1])
+            val fileName = safeSegment(parts[2])
+            if (code == null || fileName == null) {
+                throw IllegalArgumentException("That backup contains an unsafe file name")
+            }
+            val key = "$code/$fileName"
+            if (!seen.add(key)) throw IllegalArgumentException("That backup repeats a file")
+            val target = File(mediaRoot, "$code/$fileName")
+            ensureInside(target, mediaRoot)
+            if (!target.parentFile!!.mkdirs() && target.parentFile?.exists() != true) {
+                error("Could not create the restore directory")
+            }
+            val usable = freeSpace()
+            if (usable > 0 && totalBytes > usable - FREE_SPACE_MARGIN) {
+                throw IllegalStateException("There is not enough free space to restore this backup.")
+            }
+            var written = 0L
+            target.outputStream().buffered().use { sink ->
+                val buffer = ByteArray(BUFFER_BYTES)
+                while (true) {
+                    val step = zip.read(buffer)
+                    if (step <= 0) break
+                    written += step
+                    if (written > MAX_FILE_BYTES) {
+                        throw IllegalArgumentException("That backup contains a file that is too large")
+                    }
+                    totalBytes += step
+                    if (totalBytes > MAX_TOTAL_BYTES) {
+                        throw IllegalArgumentException("That backup is larger than Peek will restore")
+                    }
+                    sink.write(buffer, 0, step)
+                }
+            }
+            staged[key] = target
+            zip.closeEntry()
+        }
+
+        // ZipInputStream swallows an EOFException from its underlying stream and
+        // reports a clean end of entries. Draining the authenticated stream
+        // itself proves that the final chunk arrived, so truncation is rejected
+        // even if a damaged file still happened to contain a manifest.
+        val drain = ByteArray(BUFFER_BYTES)
+        try {
+            while (input.read(drain) >= 0) {
+                // Discard the zip central directory; the AEAD layer authenticates it.
+            }
+        } catch (e: IOException) {
+            throw IllegalArgumentException("That backup is truncated or damaged", e)
         }
 
         val data = manifest ?: throw IllegalArgumentException("That backup has no manifest")
@@ -381,6 +409,7 @@ class PrivateBackupManager(
                 skippedPosts++
                 return@forEach
             }
+            val legacyDir = File(staging, "legacy/$code").apply { mkdirs() }
             val staged = mutableListOf<File>()
             byCode[code].orEmpty().forEach legacy@{ legacy ->
                 val name = safeSegment(legacy.name) ?: run {
@@ -404,9 +433,8 @@ class PrivateBackupManager(
                 if (total > MAX_LEGACY_BYTES) {
                     throw IllegalArgumentException("That backup is larger than Peek will restore")
                 }
-                val destination = File(vaultRoot, code).apply { mkdirs() }
-                val target = File(destination, name)
-                ensureInside(target, destination)
+                val target = File(legacyDir, name)
+                ensureInside(target, legacyDir)
                 target.writeBytes(bytes)
                 staged += target
             }
@@ -415,12 +443,20 @@ class PrivateBackupManager(
                 return@forEach
             }
             // v2 files are sealed with the *source* installation's Keystore key.
-            // Only keep them when this device can actually decrypt every one.
-            if (!vault.canDecrypt(code)) {
-                File(vaultRoot, code).deleteRecursively()
+            // Verify them in staging first: nothing in the live vault is touched
+            // unless this device can actually open every file. A locked key is a
+            // VaultLockedException and aborts the import instead of being read as
+            // "wrong device" and deleting anything.
+            if (!vault.canDecryptFiles(staged)) {
                 skippedPosts++
                 skippedFiles += staged.size
                 return@forEach
+            }
+            val destination = File(vaultRoot, code).apply { mkdirs() }
+            staged.forEach { source ->
+                val target = File(destination, source.name)
+                ensureInside(target, destination)
+                moveReplacing(source, target)
             }
             val images = staged
                 .filter { it.name.startsWith("image_") }
@@ -451,7 +487,7 @@ class PrivateBackupManager(
         var skippedPosts = 0
         val available = freeSpace()
         val needed = staged.values.sumOf { it.length() } + FREE_SPACE_MARGIN
-        if (available < needed) {
+        if (available > 0 && available < needed) {
             throw IllegalStateException(
                 "There is not enough free space left to seal the restored files.",
             )
@@ -468,15 +504,22 @@ class PrivateBackupManager(
                 return@forEach
             }
             val newFiles = mutableListOf<File>()
+            val preexisting = items.map {
+                File(vaultRoot, "$code/${it.key.substringAfter('/')}.vault").absolutePath
+            }.toSet()
             try {
+                // Any older decrypted copy is stale now; the restored file is
+                // the one that should be opened next.
+                vault.clearPlayback(code)
                 items.forEach { (key, source) ->
                     val name = key.substringAfter('/')
                     if (name != source.name) throw IllegalStateException("Unexpected staging name")
-                    newFiles += vault.sealFile(code, source)
+                    val sealed = vault.sealFile(code, source)
+                    if (sealed.absolutePath !in preexisting) newFiles += sealed
                 }
             } catch (e: Exception) {
-                // Remove only what this restore created; a pre-existing sealed
-                // copy of the same name is a copy of the same media and stays.
+                // Remove only the sealed files this restore created. A file that
+                // already existed before this run is not ours to delete.
                 newFiles.forEach { runCatching { it.delete() } }
                 vault.clearPlayback(code)
                 skippedPosts++
@@ -662,6 +705,26 @@ class PrivateBackupManager(
             !canonicalTarget.path.startsWith(canonicalRoot.path + File.separator)
         ) {
             throw IllegalArgumentException("That backup tries to write outside its directory")
+        }
+    }
+
+    /** Replaces [target] with [source] atomically where the filesystem allows it. */
+    private fun moveReplacing(source: File, target: File) {
+        val from = source.toPath()
+        val to = target.toPath()
+        runCatching {
+            java.nio.file.Files.move(
+                from,
+                to,
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            )
+        }.onFailure {
+            java.nio.file.Files.move(
+                from,
+                to,
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+            )
         }
     }
 
