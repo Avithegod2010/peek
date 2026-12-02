@@ -17,6 +17,7 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -437,7 +438,7 @@ fun PostScreen(
                             }
                         }
                         Text(
-                            value.productType?.replaceFirstChar { it.uppercase() } ?: "Post",
+                            mediaLabel(value.productType),
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White.copy(alpha = 0.7f),
                         )
@@ -631,7 +632,10 @@ fun PostScreen(
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         Button(
                             onClick = { context.openInstagram("p/${value.code}/") },
                             shape = RoundedCornerShape(16.dp),
@@ -979,6 +983,15 @@ private fun VideoControls(
             }
         }
     }
+}
+
+/** Instagram's `product_type` is an internal token, not UI copy. */
+private fun mediaLabel(productType: String?): String = when (productType?.lowercase()) {
+    "carousel_container", "carousel" -> "Carousel"
+    "clips", "reels" -> "Reel"
+    "igtv" -> "Video"
+    "feed", null, "" -> "Post"
+    else -> productType.replace('_', ' ').replaceFirstChar { it.uppercase() }
 }
 
 private fun formatClock(ms: Long): String {

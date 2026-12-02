@@ -435,12 +435,20 @@ class GuestInstagramClient(
                             GuestErrorKind.NOT_FOUND,
                             "That media is no longer available.",
                         )
+                        401 -> GuestException(
+                            GuestErrorKind.LOGIN_REQUIRED,
+                            "Instagram wants a login to download this media.",
+                        )
                         403 -> GuestException(
                             GuestErrorKind.BLOCKED,
-                            "Media download failed (403)",
+                            "Instagram blocked this download (403).",
+                        )
+                        in 500..599 -> GuestException(
+                            GuestErrorKind.SERVER,
+                            "Instagram's media server had an error (${response.code}).",
                         )
                         else -> GuestException(
-                            GuestErrorKind.NETWORK,
+                            GuestErrorKind.UNKNOWN,
                             "Media download failed (${response.code})",
                         )
                     }

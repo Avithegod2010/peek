@@ -6,6 +6,7 @@ import com.avi.peek.data.local.PeekSettings
 import com.avi.peek.data.local.PendingDownloadsStore
 import com.avi.peek.data.local.SettingsStore
 import com.avi.peek.util.NetworkMonitor
+import com.avi.peek.util.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -182,7 +183,13 @@ class DownloadQueue(
                 } catch (e: Exception) {
                     _tasks.update { list ->
                         list.map {
-                            if (it.code == code) it.copy(status = DownloadStatus.FAILED, error = e.message)
+                            if (it.code == code) it.copy(
+                                status = DownloadStatus.FAILED,
+                                // A 403 or a rate limit is not a broken
+                                // connection; show the actionable message the
+                                // error type already carries.
+                                error = e.userMessage(),
+                            )
                             else it
                         }
                     }
