@@ -179,4 +179,48 @@
     <plurals name="profile_showing">
         <item quantity="other">%1$d 件の投稿を表示中</item>
     </plurals>
+    <string name="search_placeholder">名前、@ハンドル、リンク</string>
+    <string name="search_clear">クリア</string>
+    <string name="search_filters">検索フィルター</string>
+    <string name="search_intro_title">名前で検索。</string>
+    <string name="search_intro_body">正確なユーザーネームは必要ありません。名前、ニックネーム、@ハンドルを試すか、プロフィールや投稿のリンクを貼り付けてください。Peek が公開プロフィールを見つけ、そのまま直接読み取ります。</string>
+    <string name="search_try_name">名前を試す</string>
+    <string name="search_saved_header">保存した検索</string>
+    <string name="search_saved_hint">タップで実行 · × で削除</string>
+    <string name="search_remove_saved">保存した検索を削除</string>
+    <string name="search_recent">最近</string>
+    <string name="search_tip">名前検索は公開ウェブの結果からプロフィールを見つけ、そのプロフィールを直接読み取ります。公開検索にログインは不要です。設定で Instagram セッションを接続した場合、そのセッションだけが使われます。保存した別名は、この端末内で名前 → @ユーザーネームの対応を保ちます。</string>
+    <string name="search_people">ユーザー</string>
+    <string name="search_results_filtered">%2$d 件中 %1$d 件がフィルターに一致</string>
+    <string name="search_save">検索を保存</string>
+    <string name="search_no_filter_matches">このフィルターに一致する結果はありません</string>
+    <string name="search_no_filter_matches_body">フォロワー範囲、カテゴリ、国を広げてみてください。</string>
+    <string name="search_clear_filters">フィルターを解除</string>
+    <string name="search_cache_header">キャッシュ内</string>
+    <string name="search_empty_title">公開プロフィールが見つかりません</string>
+    <string name="search_empty_body">正確な @ユーザーネームか、より簡単な名前を試すか、プロフィール／投稿のリンクを貼り付けてください。非公開アカウントの投稿は表示されません。</string>
+    <string name="search_footer">プロフィールは Instagram の公開ページです。名前の特定には公開ウェブ検索を使い、プロフィール自体はログインせずに直接読み取ります。表示名を @ハンドルに結び付けておくには別名を保存してください。</string>
+    <string name="search_private_account">非公開アカウント</string>
+    <string name="search_alias_save">別名を保存</string>
+    <string name="search_alias_saved">別名を保存しました</string>
+    <string name="search_follow">フォロー</string>
+    <string name="search_preview_failed">プレビューを表示できません。プロフィールをタップして再試行してください。</string>
+    <string name="search_retry">再試行</string>
+    <string name="search_from_link">投稿リンクから見つかりました</string>
+    <string name="search_from_cache">端末のキャッシュから</string>
+    <string name="search_filters_subtitle">ユーザー一覧を絞り込みます。フィルターは読み込み済みの結果に適用されます。</string>
+    <string name="search_filter_category">カテゴリ</string>
+    <string name="search_filter_any">すべて</string>
+    <string name="search_filter_verified">認証済みのみ</string>
+    <string name="search_filter_verified_hint">青いバッジのみ</string>
+    <string name="search_filter_followers">フォロワー</string>
+    <string name="search_filter_country">国</string>
+    <string name="search_filter_anywhere">すべての地域</string>
+    <string name="search_web_issue">ネットワークでの名前検索を利用できませんでした。Peek が既に把握しているプロフィールを表示しています。</string>
+    <plurals name="search_cache_posts">
+        <item quantity="other">%1$d 件の投稿</item>
+    </plurals>
+    <plurals name="search_followers">
+        <item quantity="other">%1$s 人のフォロワー</item>
+    </plurals>
 </resources>

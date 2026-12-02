@@ -192,4 +192,50 @@
         <item quantity="one">A mostrar %1$d publicação</item>
         <item quantity="other">A mostrar %1$d publicações</item>
     </plurals>
+    <string name="search_placeholder">Nome, @utilizador ou ligação</string>
+    <string name="search_clear">Limpar</string>
+    <string name="search_filters">Filtros de pesquisa</string>
+    <string name="search_intro_title">Pesquise por nome.</string>
+    <string name="search_intro_body">Não precisa do nome de utilizador exato. Experimente um nome, uma alcunha, um @utilizador ou cole a ligação de um perfil ou publicação. O Peek encontra o perfil público e depois lê-o diretamente.</string>
+    <string name="search_try_name">Experimente um nome</string>
+    <string name="search_saved_header">Pesquisas guardadas</string>
+    <string name="search_saved_hint">Toque para abrir · × para remover</string>
+    <string name="search_remove_saved">Remover pesquisa guardada</string>
+    <string name="search_recent">Recentes</string>
+    <string name="search_tip">A pesquisa por nome usa resultados públicos da web para encontrar um perfil e depois lê o perfil diretamente. A pesquisa pública não precisa de sessão; se ligar uma sessão do Instagram nas Definições, só essa sessão é usada. Os alias guardados mantêm a ligação nome → @utilizador neste dispositivo.</string>
+    <string name="search_people">Pessoas</string>
+    <string name="search_results_filtered">%1$d de %2$d correspondem aos filtros</string>
+    <string name="search_save">Guardar pesquisa</string>
+    <string name="search_no_filter_matches">Nenhum resultado com esses filtros</string>
+    <string name="search_no_filter_matches_body">Experimente alargar o intervalo de seguidores, a categoria ou o país.</string>
+    <string name="search_clear_filters">Limpar filtros</string>
+    <string name="search_cache_header">Na sua cache</string>
+    <string name="search_empty_title">Nenhum perfil público encontrado</string>
+    <string name="search_empty_body">Experimente o @utilizador exato, um nome mais simples ou cole a ligação do perfil ou da publicação. As contas privadas não mostram publicações.</string>
+    <string name="search_footer">Os perfis são páginas públicas do Instagram. A descoberta por nome usa a pesquisa pública da web; o perfil é lido diretamente, sem iniciar sessão. Guarde um alias para manter um nome ligado a um @utilizador.</string>
+    <string name="search_private_account">Conta privada</string>
+    <string name="search_alias_save">Guardar alias</string>
+    <string name="search_alias_saved">Alias guardado</string>
+    <string name="search_follow">Seguir</string>
+    <string name="search_preview_failed">Pré-visualização indisponível. Toque no perfil para tentar novamente.</string>
+    <string name="search_retry">Tentar novamente</string>
+    <string name="search_from_link">Encontrado a partir de uma ligação de publicação</string>
+    <string name="search_from_cache">Da sua cache local</string>
+    <string name="search_filters_subtitle">Restrinja a lista de pessoas. Os filtros aplicam-se aos resultados carregados.</string>
+    <string name="search_filter_category">Categoria</string>
+    <string name="search_filter_any">Qualquer</string>
+    <string name="search_filter_verified">Apenas verificados</string>
+    <string name="search_filter_verified_hint">Selo azul ou nada</string>
+    <string name="search_filter_followers">Seguidores</string>
+    <string name="search_filter_country">País</string>
+    <string name="search_filter_anywhere">Qualquer lugar</string>
+    <string name="search_web_issue">A pesquisa por nome na rede não estava disponível. A mostrar perfis que o Peek já conhece.</string>
+    <plurals name="search_cache_posts">
+        <item quantity="one">%1$d publicação</item>
+        <item quantity="other">%1$d publicações</item>
+    </plurals>
+    <plurals name="search_followers">
+        <item quantity="one">%1$s seguidor</item>
+        <item quantity="other">%1$s seguidores</item>
+    </plurals>
 </resources>

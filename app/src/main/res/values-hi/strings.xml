@@ -192,4 +192,50 @@
         <item quantity="one">%1$d पोस्ट दिख रही है</item>
         <item quantity="other">%1$d पोस्ट दिख रही हैं</item>
     </plurals>
+    <string name="search_placeholder">नाम, @हैंडल या लिंक</string>
+    <string name="search_clear">साफ़ करें</string>
+    <string name="search_filters">खोज फ़िल्टर</string>
+    <string name="search_intro_title">नाम से खोजें।</string>
+    <string name="search_intro_body">सटीक यूज़रनेम ज़रूरी नहीं है। कोई नाम, उपनाम, @हैंडल आज़माएँ, या प्रोफ़ाइल या पोस्ट का लिंक पेस्ट करें। Peek सार्वजनिक प्रोफ़ाइल ढूँढता है, फिर उसे सीधे पढ़ता है।</string>
+    <string name="search_try_name">कोई नाम आज़माएँ</string>
+    <string name="search_saved_header">सहेजी गई खोजें</string>
+    <string name="search_saved_hint">चलाने के लिए टैप करें · हटाने के लिए ×</string>
+    <string name="search_remove_saved">सहेजी गई खोज हटाएँ</string>
+    <string name="search_recent">हाल की</string>
+    <string name="search_tip">नाम खोज सार्वजनिक वेब परिणामों से प्रोफ़ाइल ढूँढती है, फिर प्रोफ़ाइल को सीधे पढ़ती है। सार्वजनिक खोज के लिए लॉगिन नहीं चाहिए; अगर आप सेटिंग्स में Instagram सत्र जोड़ते हैं, तो केवल वही सत्र उपयोग होता है। सहेजे गए उपनाम इस डिवाइस पर नाम → @यूज़रनेम लिंक रखते हैं।</string>
+    <string name="search_people">लोग</string>
+    <string name="search_results_filtered">%2$d में से %1$d फ़िल्टर से मेल खाते हैं</string>
+    <string name="search_save">खोज सहेजें</string>
+    <string name="search_no_filter_matches">इन फ़िल्टरों से कोई मेल नहीं</string>
+    <string name="search_no_filter_matches_body">फ़ॉलोअर सीमा, श्रेणी या देश ढीला करके देखें।</string>
+    <string name="search_clear_filters">फ़िल्टर साफ़ करें</string>
+    <string name="search_cache_header">आपके कैश में</string>
+    <string name="search_empty_title">कोई सार्वजनिक प्रोफ़ाइल नहीं मिली</string>
+    <string name="search_empty_body">सटीक @यूज़रनेम, कोई सरल नाम आज़माएँ, या प्रोफ़ाइल/पोस्ट का लिंक पेस्ट करें। निजी खातों की पोस्ट नहीं दिखतीं।</string>
+    <string name="search_footer">प्रोफ़ाइल सार्वजनिक Instagram पेज हैं। नाम से खोज सार्वजनिक वेब खोज का उपयोग करती है; प्रोफ़ाइल बिना लॉगिन किए सीधे पढ़ी जाती है। किसी नाम को @हैंडल से जोड़े रखने के लिए उपनाम सहेजें।</string>
+    <string name="search_private_account">निजी खाता</string>
+    <string name="search_alias_save">उपनाम सहेजें</string>
+    <string name="search_alias_saved">उपनाम सहेजा गया</string>
+    <string name="search_follow">फ़ॉलो करें</string>
+    <string name="search_preview_failed">पूर्वावलोकन उपलब्ध नहीं। फिर कोशिश करने के लिए प्रोफ़ाइल टैप करें।</string>
+    <string name="search_retry">फिर कोशिश करें</string>
+    <string name="search_from_link">पोस्ट लिंक से मिला</string>
+    <string name="search_from_cache">आपके स्थानीय कैश से</string>
+    <string name="search_filters_subtitle">लोगों की सूची सीमित करें। फ़िल्टर लोड किए गए परिणामों पर लागू होते हैं।</string>
+    <string name="search_filter_category">श्रेणी</string>
+    <string name="search_filter_any">कोई भी</string>
+    <string name="search_filter_verified">केवल सत्यापित</string>
+    <string name="search_filter_verified_hint">नीला चेक या कुछ नहीं</string>
+    <string name="search_filter_followers">फ़ॉलोअर</string>
+    <string name="search_filter_country">देश</string>
+    <string name="search_filter_anywhere">कहीं भी</string>
+    <string name="search_web_issue">नेटवर्क पर नाम खोज उपलब्ध नहीं थी। वे प्रोफ़ाइल दिखाई जा रही हैं जिन्हें Peek पहले से जानता है।</string>
+    <plurals name="search_cache_posts">
+        <item quantity="one">%1$d पोस्ट</item>
+        <item quantity="other">%1$d पोस्ट</item>
+    </plurals>
+    <plurals name="search_followers">
+        <item quantity="one">%1$s फ़ॉलोअर</item>
+        <item quantity="other">%1$s फ़ॉलोअर</item>
+    </plurals>
 </resources>

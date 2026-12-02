@@ -69,12 +69,15 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.avi.peek.R
 import com.avi.peek.data.directory.CreatorCategory
 import com.avi.peek.data.directory.CreatorDirectory
 import com.avi.peek.data.local.SavedSearch
@@ -151,7 +154,7 @@ fun SearchScreen(
         ) {
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.Rounded.ArrowBack, contentDescription = stringResource(R.string.profile_back))
                 }
             }
             Spacer(Modifier.width(8.dp))
@@ -175,7 +178,7 @@ fun SearchScreen(
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (query.isBlank()) {
                             Text(
-                                "Name, @handle or link",
+                                stringResource(R.string.search_placeholder),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -208,7 +211,7 @@ fun SearchScreen(
                             },
                             modifier = Modifier.size(48.dp),
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear", modifier = Modifier.size(19.dp))
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.search_clear), modifier = Modifier.size(19.dp))
                         }
                     }
                 }
@@ -218,7 +221,7 @@ fun SearchScreen(
                 IconButton(onClick = { showFilters = true }, modifier = Modifier.size(48.dp)) {
                     Icon(
                         Icons.Rounded.Tune,
-                        contentDescription = "Search filters",
+                        contentDescription = stringResource(R.string.search_filters),
                         tint = if (filters.activeCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -259,13 +262,13 @@ fun SearchScreen(
                 item(key = "intro") {
                     Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                         Text(
-                            "Search by name.",
+                            stringResource(R.string.search_intro_title),
                             style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(Modifier.height(7.dp))
                         Text(
-                            "You don't need the exact username. Try a name, a nickname, an @handle, or paste a profile or post link. Peek finds the public profile, then reads it directly.",
+                            stringResource(R.string.search_intro_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -273,7 +276,7 @@ fun SearchScreen(
                 }
                 item(key = "suggestions") {
                     Column(Modifier.padding(top = 4.dp)) {
-                        Text("Try a name", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.search_try_name), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -292,9 +295,9 @@ fun SearchScreen(
                     item(key = "saved") {
                         Column(Modifier.padding(top = 10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Saved searches", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                Text(stringResource(R.string.search_saved_header), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                                 Text(
-                                    "Tap to run · × to remove",
+                                    stringResource(R.string.search_saved_hint),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -319,8 +322,8 @@ fun SearchScreen(
                     item(key = "recent") {
                         Column(Modifier.padding(top = 10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Recent", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                TextButton(onClick = viewModel::clearHistory) { Text("Clear") }
+                                Text(stringResource(R.string.search_recent), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                TextButton(onClick = viewModel::clearHistory) { Text(stringResource(R.string.search_clear)) }
                             }
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -343,7 +346,7 @@ fun SearchScreen(
                             Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                "Name search uses public web results to discover a profile, then reads the profile directly. Public search needs no login; if you connect an Instagram session in Settings, only that session is used. Saved aliases keep a name → @username link on this device.",
+                                stringResource(R.string.search_tip),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -357,10 +360,10 @@ fun SearchScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("People", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.search_people), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             if (filters.activeCount > 0) {
                                 Text(
-                                    "${visibleResults.size} of ${results.size} match filters",
+                                    stringResource(R.string.search_results_filtered, visibleResults.size, results.size),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -370,7 +373,7 @@ fun SearchScreen(
                             CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
                         } else if (results.isNotEmpty()) {
                             TextButton(onClick = { viewModel.saveCurrentSearch(); haptics.tap() }) {
-                                Text("Save search")
+                                Text(stringResource(R.string.search_save))
                             }
                         }
                     }
@@ -385,10 +388,10 @@ fun SearchScreen(
                 if (filters.activeCount > 0 && visibleResults.isEmpty() && results.isNotEmpty()) {
                     item(key = "no-filter-results") {
                         EmptyState(
-                            title = "No matches with those filters",
-                            message = "Try relaxing the follower range, category or country.",
+                            title = stringResource(R.string.search_no_filter_matches),
+                            message = stringResource(R.string.search_no_filter_matches_body),
                             icon = Icons.Rounded.Tune,
-                            actionLabel = "Clear filters",
+                            actionLabel = stringResource(R.string.search_clear_filters),
                             onAction = { viewModel.clearFilters() },
                             modifier = Modifier.padding(top = 12.dp),
                         )
@@ -415,13 +418,13 @@ fun SearchScreen(
                     item(key = "cached-media-header") {
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                             Text(
-                                "In your cache",
+                                stringResource(R.string.search_cache_header),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
-                                "${cachedMedia.size} posts",
+                                pluralStringResource(R.plurals.search_cache_posts, cachedMedia.size, cachedMedia.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -446,11 +449,11 @@ fun SearchScreen(
                 if (!searching && results.isEmpty() && noResults) {
                     item(key = "empty") {
                         EmptyState(
-                            title = "No public profile found",
-                            message = "Try the exact @username, a simpler name, or paste the profile/post link. Private accounts won't show posts.",
+                            title = stringResource(R.string.search_empty_title),
+                            message = stringResource(R.string.search_empty_body),
                             icon = Icons.Rounded.Search,
                             modifier = Modifier.padding(top = 20.dp),
-                            actionLabel = if (filters.activeCount > 0) "Clear filters" else null,
+                            actionLabel = if (filters.activeCount > 0) stringResource(R.string.search_clear_filters) else null,
                             onAction = if (filters.activeCount > 0) viewModel::clearFilters else null,
                         )
                     }
@@ -459,7 +462,7 @@ fun SearchScreen(
                 if (results.isNotEmpty()) {
                     item(key = "search-footer") {
                         Text(
-                            "Profiles are public Instagram pages. Name discovery uses public web search; the profile itself is read directly, without logging in. Save an alias to keep a display name linked to an @handle.",
+                            stringResource(R.string.search_footer),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
@@ -525,7 +528,7 @@ private fun SavedSearchChip(saved: SavedSearch, onClick: () -> Unit, onRemove: (
                 }
             }
             IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = "Remove saved search", modifier = Modifier.size(14.dp))
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.search_remove_saved), modifier = Modifier.size(14.dp))
             }
         }
     }
@@ -575,7 +578,7 @@ private fun SearchResultCard(
                             Spacer(Modifier.width(4.dp))
                             Icon(
                                 Icons.Rounded.Lock,
-                                contentDescription = "Private account",
+                                contentDescription = stringResource(R.string.search_private_account),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(11.dp),
                             )
@@ -585,7 +588,11 @@ private fun SearchResultCard(
                         Spacer(Modifier.height(3.dp))
                         if (profile.followerCount > 0) {
                             Text(
-                                "${profile.followerCount.compactCount()} followers",
+                                pluralStringResource(
+                                    R.plurals.search_followers,
+                                    profile.followerCount.toInt(),
+                                    profile.followerCount.compactCount(),
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold,
@@ -607,7 +614,9 @@ private fun SearchResultCard(
                 IconButton(onClick = onSaveAlias, modifier = Modifier.size(48.dp)) {
                     Icon(
                         if (savedAlias) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd,
-                        contentDescription = if (savedAlias) "Alias saved" else "Save alias",
+                        contentDescription = stringResource(
+                            if (savedAlias) R.string.search_alias_saved else R.string.search_alias_save,
+                        ),
                         tint = if (savedAlias) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
@@ -625,12 +634,12 @@ private fun SearchResultCard(
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Preview unavailable. Tap the profile to try again.",
+                            stringResource(R.string.search_preview_failed),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = onRetry) { Text("Retry") }
+                        TextButton(onClick = onRetry) { Text(stringResource(R.string.search_retry)) }
                     }
                 }
                 else -> {
@@ -643,8 +652,8 @@ private fun SearchResultCard(
                         Spacer(Modifier.height(6.dp))
                         Text(
                             when {
-                                item.fromLink -> "Found from a post link"
-                                item.fromCache -> "From your local cache"
+                                item.fromLink -> stringResource(R.string.search_from_link)
+                                item.fromCache -> stringResource(R.string.search_from_cache)
                                 else -> ""
                             },
                             style = MaterialTheme.typography.labelSmall,
@@ -674,7 +683,11 @@ private fun FollowButton(following: Boolean, busy: Boolean, onFollow: () -> Unit
                 Icon(if (following) Icons.Rounded.Check else Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(4.dp))
-            Text(if (following) "Following" else "Follow", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(if (following) R.string.profile_following else R.string.search_follow),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
@@ -700,14 +713,14 @@ private fun FilterSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 26.dp),
         ) {
-            Text("Search filters", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Narrow the people list. Filters apply to loaded results.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.search_filters), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.search_filters_subtitle), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(18.dp))
 
-            Text("Category", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.search_filter_category), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterPill("Any", category == null) { category = null }
+                FilterPill(stringResource(R.string.search_filter_any), category == null) { category = null }
                 CreatorCategory.entries.filter { it != CreatorCategory.ALL }.forEach { item ->
                     FilterPill(item.label, category == item, icon = item) { category = item }
                 }
@@ -716,14 +729,14 @@ private fun FilterSheet(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Verified only", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Text("Blue check or nothing", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.search_filter_verified), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.search_filter_verified_hint), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = verified, onCheckedChange = { verified = it })
             }
             Spacer(Modifier.height(14.dp))
 
-            Text("Followers", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.search_filter_followers), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 FollowerRange.entries.forEach { item ->
@@ -732,10 +745,10 @@ private fun FilterSheet(
             }
             Spacer(Modifier.height(18.dp))
 
-            Text("Country", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.search_filter_country), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterPill("Anywhere", country == null) { country = null }
+                FilterPill(stringResource(R.string.search_filter_anywhere), country == null) { country = null }
                 countries.forEach { item ->
                     FilterPill(item, country == item) { country = item }
                 }
@@ -747,7 +760,7 @@ private fun FilterSheet(
                     onClick = { onApply(SearchFilters()) },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(16.dp),
-                ) { Text("Reset") }
+                ) { Text(stringResource(R.string.profile_filter_reset)) }
                 Button(
                     onClick = {
                         onApply(
@@ -761,7 +774,7 @@ private fun FilterSheet(
                     },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(16.dp),
-                ) { Text("Apply") }
+                ) { Text(stringResource(R.string.profile_filter_apply)) }
             }
         }
     }
@@ -798,7 +811,7 @@ private fun WebIssueNote() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            "Network name search was unavailable. Showing profiles Peek already knows about.",
+            stringResource(R.string.search_web_issue),
             modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
