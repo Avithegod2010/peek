@@ -50,12 +50,22 @@ class UpdateController(
             try {
                 _state.value = UpdateState.Checking
                 val info = client.check(BuildConfig.VERSION_NAME)
-                _state.value = if (info == null) UpdateState.UpToDate else UpdateState.Available(info)
+                _state.value = when {
+                    info != null -> UpdateState.Available(info)
+                    manual -> UpdateState.UpToDate
+                    else -> UpdateState.Idle
+                }
                 runCatching { settings.setLastUpdateCheckAt(System.currentTimeMillis()) }
             } catch (e: Exception) {
-                _state.value = UpdateState.Error(
-                    e.message?.takeIf { it.isNotBlank() } ?: "Could not check for updates.",
-                )
+                // An automatic check must not interrupt startup with a dialog;
+                // only an explicit check reports its failure.
+                _state.value = if (manual) {
+                    UpdateState.Error(
+                        e.message?.takeIf { it.isNotBlank() } ?: "Could not check for updates.",
+                    )
+                } else {
+                    UpdateState.Idle
+                }
             } finally {
                 checkLock.unlock()
             }
