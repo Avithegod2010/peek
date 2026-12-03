@@ -23,6 +23,10 @@ path. These are the remaining blockers, in order:
    invalidation message.
 6. **Signed 1.6.0 → 1.7.0 upgrade** on a spare install. Only the debug
    vc7 → vc10 proxy could run here.
+7. **Self-update** can only be exercised on a signed build: debug builds hide
+   the check row and the package id differs. After 1.7.0 is published, install
+   it and use Settings → Community & support → Check for updates (or wait for
+   the daily check).
 
 Do not uninstall the only copy of your data for any of these; use the debug
 install (`com.avi.peek.debug`) or a spare device. The detailed steps are below.

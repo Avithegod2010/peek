@@ -9,7 +9,7 @@ Last updated: 2026-12-03
 | Base | `main` after PR #19/#20 and the duplicate-workflow cleanup |
 | Published release | `v1.6.0` (signed, versionCode 9) |
 | JVM suite | **129 tests, 0 failures, 5 skipped** (CI-only goldens) |
-| Build | `assembleDebug` + `assembleRelease` successful; debug 24.01 MB, unsigned release 3.46 MB (post-fix build) |
+| Build | `assembleDebug` + `assembleRelease` successful; debug 23.87 MB, unsigned release 3.47 MB (clean debug rebuild; release with support + updater) |
 | Instrumented compile | green (`compileDebugAndroidTestKotlin`, local and CI) |
 | Instrumented suite | **18/18 on SM-S942B / API 37, 2026-12-03** (clean `--no-build-cache` rebuild) |
 | Device verification | partial: force-stop, FLAG_SECURE, upgrade proxy and failure paths pass; live Instagram, biometric and backup paths blocked by the owner's VPN/fingerprint/session |

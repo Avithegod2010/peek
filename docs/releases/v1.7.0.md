@@ -104,6 +104,9 @@ space, and committed only after validation.
 - Portable restore, force-stop plaintext wipe, offline playback and the 1.7.0
   upgrade still need a device pass. Steps are in
   `docs/development/USER_ACTIONS.md`.
+- The in-app updater only runs on signed release builds, and only when GitHub
+  has a newer release whose APK and `SHA256SUMS.txt` match. Debug builds never
+  self-update.
 - Per-operation `BiometricPrompt` + `CryptoObject` was evaluated and not
   adopted; the reason is in `docs/SECURITY.md`.
 
