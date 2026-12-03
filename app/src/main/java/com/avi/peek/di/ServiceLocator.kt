@@ -21,6 +21,7 @@ import com.avi.peek.data.repo.ProfileDownloadManager
 import com.avi.peek.data.repo.RequestBudget
 import com.avi.peek.data.repo.RequestLog
 import com.avi.peek.data.repo.VaultStore
+import com.avi.peek.update.UpdateController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -88,6 +89,10 @@ object ServiceLocator {
 
     val downloadQueue: DownloadQueue by lazy {
         DownloadQueue(repository, appScope, settings, network, appContext)
+    }
+
+    val updateController: UpdateController by lazy {
+        UpdateController(appContext, settings, appScope)
     }
 
     val profileDownloadManager: ProfileDownloadManager by lazy {

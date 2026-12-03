@@ -125,6 +125,7 @@ import com.avi.peek.ui.screens.SearchScreen
 import com.avi.peek.ui.screens.SecurityCenterScreen
 import com.avi.peek.ui.screens.SessionAuditScreen
 import com.avi.peek.ui.screens.SettingsScreen
+import com.avi.peek.ui.screens.SupportScreen
 import com.avi.peek.ui.screens.StoriesScreen
 import com.avi.peek.ui.screens.VaultManagerScreen
 import com.avi.peek.ui.theme.PeekTheme
@@ -168,11 +169,14 @@ fun PeekRoot(settings: PeekSettings) {
                     },
                 )
             } else {
-                MainScaffold(
-                    settings = settings,
-                    startDestination = startDestination,
-                    snackbar = snackbar,
-                )
+                Box(Modifier.fillMaxSize()) {
+                    MainScaffold(
+                        settings = settings,
+                        startDestination = startDestination,
+                        snackbar = snackbar,
+                    )
+                    com.avi.peek.ui.components.UpdateGate()
+                }
             }
         }
     }
@@ -538,7 +542,11 @@ private fun MainScaffold(
                     onOpenAudit = { navController.navigate("session-audit") },
                     onOpenRateLimits = { navController.navigate("ratelimit") },
                     onOpenSecurity = { navController.navigate("security") },
+                    onOpenSupport = { navController.navigate("support") },
                 )
+            }
+            composable("support") {
+                SupportScreen(onBack = { navController.popBackStack() })
             }
             composable("security") {
                 SecurityCenterScreen(

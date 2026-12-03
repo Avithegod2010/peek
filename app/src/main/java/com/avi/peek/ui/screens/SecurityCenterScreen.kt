@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -336,7 +336,10 @@ fun SecurityCenterScreen(
                     )
                 }
             } else {
-                items(events.asReversed().take(12), key = { "${it.at}-${it.label}-${it.outcome}" }) { event ->
+            itemsIndexed(
+                events.asReversed().take(12),
+                key = { index, event -> "${event.at}-${event.label}-${event.outcome}-$index" },
+            ) { _, event ->
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,

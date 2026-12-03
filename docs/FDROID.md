@@ -8,9 +8,9 @@ recipe.
 
 `fdroid/com.avi.peek.yml` targets:
 
-- versionName **1.5.0**
-- versionCode **8**
-- tag **v1.5.0**
+- versionName **1.7.0**
+- versionCode **10**
+- tag **v1.7.0**
 - Gradle release build
 
 The upstream signed APK for v1.5.0 uses this certificate SHA-256:
@@ -50,8 +50,8 @@ To reproduce the upstream signed build locally, provide the release key
 outside the repository and use the verification script:
 
 ```powershell
-.\scripts\build-release.ps1 -Version 1.5.0
-.\scripts\verify-release.ps1 -Apk .\release\peek-1.5.0-release.apk
+.\scripts\build-release.ps1 -Version 1.7.0
+.\scripts\verify-release.ps1 -Apk .\release\peek-1.7.0-release.apk
 ```
 
 ## Checking a build
@@ -64,17 +64,29 @@ BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d 
 
 An unsigned F-Droid APK should fail `apksigner verify` until F-Droid signs it.
 The important checks are the Gradle build succeeding, the package name
-`com.avi.peek`, versionCode 8 and the absence of `application-debuggable`.
+`com.avi.peek`, versionCode 10 and the absence of `application-debuggable`.
 
 ## What is intentionally absent
 
 - No Google Play Services, Firebase, analytics or crash SDKs
-- No login, posting, direct messages or comment posting
+- No required login, posting, direct messages or comment posting. Instagram
+  sign-in is optional and only adds a session for private accounts the user
+  already follows; public browsing never needs it.
 - No proprietary fonts or icon packs
 - No runtime downloads of executable code
-- The app only reads public, server-rendered Instagram pages and caches them
-  locally; guest requests do not use an account
+- Public browsing reads server-rendered Instagram pages and caches them locally.
+  An authenticated request is made only after the user connects their own
+  session; guest requests carry no cookies.
 - No Peek server
+
+## In-app updates and F-Droid
+
+The release build requests `REQUEST_INSTALL_PACKAGES` so it can hand a verified
+GitHub release APK to Android's installer. The updater compares signing
+certificates before asking, so an F-Droid-signed build will **not** install a
+GitHub-signed APK: it reports the mismatch instead. F-Droid users should keep
+updating through F-Droid, and can turn the automatic check off in Settings.
+The check contacts only GitHub's public API and release hosts, with no cookies.
 
 The only network calls are public Instagram pages, Instagram's CDN and the
 optional DuckDuckGo HTML name-search fallback. Both are user-triggered.

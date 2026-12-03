@@ -54,12 +54,16 @@ class SecurityInstrumentedTest {
         vault.seal(listOf(code), root)
         assertFalse(source.exists())
         assertTrue(vault.hasSealed(code))
-        vault.open(listOf(code), root)
-        assertTrue(source.exists())
-        assertTrue(source.readText() == "vault payload")
-        source.delete()
-        sourceDir.delete()
-        root.delete()
+        vault.open(listOf(code))
+        // The sealed copy stays authoritative; plaintext goes to the playback cache.
+        assertTrue(vault.hasSealed(code))
+        val opened = File(vault.playbackDir(code), "image_0.jpg")
+        assertTrue(opened.exists())
+        assertTrue(opened.readText() == "vault payload")
+        vault.clearPlayback(code)
+        assertFalse(opened.exists())
+        sourceDir.deleteRecursively()
+        root.deleteRecursively()
     }
 
     @Test

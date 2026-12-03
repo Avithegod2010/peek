@@ -138,6 +138,16 @@ fun PeekImage(
         model = ImageRequest.Builder(LocalContext.current)
             .data(url)
             .diskCacheKey(cacheKey)
+            // A local file is already on disk; letting Coil copy it into the
+            // disk cache would duplicate private playback plaintext outside the
+            // directory that is wiped on lock.
+            .diskCachePolicy(
+                if (url != null && com.avi.peek.util.LocalMediaPolicy.isLocal(url)) {
+                    coil.request.CachePolicy.DISABLED
+                } else {
+                    coil.request.CachePolicy.ENABLED
+                },
+            )
             .crossfade(180)
             .build(),
         contentDescription = contentDescription,
@@ -302,6 +312,35 @@ fun SectionHeader(
                     .padding(horizontal = 6.dp, vertical = 4.dp),
             )
         }
+    }
+}
+
+/**
+ * Test fixture for the settings-section golden. It is the info row the Settings
+ * screen used before the live hints moved inline; keeping it here means the
+ * committed PNGs stay valid and PR #19's deletion does not break the suite.
+ */
+@Composable
+fun AddPeopleHint(modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Rounded.Lock,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            "Local follows by default. Optional Instagram sign-in, no Peek account, no noise.",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

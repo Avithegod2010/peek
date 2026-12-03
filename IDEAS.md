@@ -2,6 +2,12 @@
 
 Peek is intentionally a calm, local, read-only viewer for public Instagram profiles. The ideas below are ordered by how well they fit that promise. Anything that needs a login, posting, or a private API is out of scope.
 
+> **Status, December 2026:** most of this list is already shipped. v1.7.0 was a
+> security/stability release (portable private backups, hardened imports,
+> vault plaintext reduction), so the open items below are the ones still worth
+> doing. See [docs/ROADMAP.md](docs/ROADMAP.md) for what is current and
+> [docs/development/STATUS.md](docs/development/STATUS.md) for the branch state.
+
 ## Already in 1.1
 
 - Global **name search** (public web discovery → real public profile)
@@ -117,9 +123,10 @@ Peek is intentionally a calm, local, read-only viewer for public Instagram profi
 
 82. **Biometric app lock** — fingerprint/face before opening Peek.
 83. **Quick exit** — a panic gesture that clears the recent screen.
-84. **Encrypted backups** — password-protected JSON archive.
-85. **Screenshot blocking** for sensitive profiles (best-effort, Android limitation).
-86. **Data retention controls** — keep 1/3/12 months of viewed history.
+84. ~~**Encrypted backups** - password-protected JSON archive.~~ Shipped, then replaced in 1.7.0 by a portable authenticated container for private media.
+85. **Screenshot blocking** for sensitive profiles (best-effort, Android limitation). Shipped.
+86. **Data retention controls** - keep 1/3/12 months of viewed history.
+87. **Per-operation biometric authentication** for the vault (`BiometricPrompt` + `CryptoObject`) - needs a sealing-key design that still works after the UI locks; see `docs/SECURITY.md`.
 87. **Export and delete everything** in one transparent flow.
 88. **No analytics by default** — optional anonymous crash reports only.
 89. **Network log viewer** — see exactly which hosts Peek contacted.
@@ -145,7 +152,7 @@ Peek is intentionally a calm, local, read-only viewer for public Instagram profi
 103. **Rate-limit governor** — shared token bucket, exponential backoff, per-host limits, queue priority (user tap > background sync).
 104. **Conditional requests / ETag** where the public page supports it.
 105. **Batched directory loads** with cache-first and shimmer states — already in progress.
-106. **Baseline profiles and Macrobenchmark** for cold start, feed scroll and search latency.
+106. **Baseline profiles and Macrobenchmark** for cold start, feed scroll and search latency - evaluated in 1.7.0, needs a physical device; planned for 1.8.0.
 107. **Screenshot tests** for every screen at 360dp, 411dp and tablet widths.
 108. **F-Droid / reproducible build** and a signed release pipeline.
 109. **CI** — compile, unit tests, parser fixtures, lint, APK artifact.

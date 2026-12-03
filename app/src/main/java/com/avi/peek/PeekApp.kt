@@ -47,6 +47,8 @@ class PeekApp : Application(), Configuration.Provider, ImageLoaderFactory {
         PrivateAccess.onLocked = {
             appScope.launch {
                 runCatching { ServiceLocator.repository.sealPrivateVault() }
+                // Decoded private images must not outlive the reveal either.
+                runCatching { ServiceLocator.imageLoader.memoryCache?.clear() }
             }
         }
         // ON_STOP is the only "Peek left the screen" signal that covers every

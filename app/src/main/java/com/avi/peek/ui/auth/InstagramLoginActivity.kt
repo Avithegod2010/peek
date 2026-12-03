@@ -143,16 +143,11 @@ class InstagramLoginActivity : ComponentActivity() {
                     request: WebResourceRequest,
                 ): Boolean {
                     val uri = request.url
-                    val host = uri.host?.lowercase(Locale.US).orEmpty()
-                    val trusted = host == "instagram.com" ||
-                        host.endsWith(".instagram.com") ||
-                        host == "facebook.com" ||
-                        host.endsWith(".facebook.com") ||
-                        host == "fb.com" ||
-                        host.endsWith(".fb.com") ||
-                        host == "messenger.com" ||
-                        host.endsWith(".messenger.com")
-                    if (trusted) return false
+                    val scheme = uri.scheme
+                    val host = uri.host
+                    if (InstagramLoginPolicy.isBlocked(scheme)) return true
+                    if (InstagramLoginPolicy.staysInWebView(scheme, host)) return false
+                    if (!InstagramLoginPolicy.opensExternally(scheme, host)) return true
                     return runCatching {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
                         true
@@ -236,6 +231,11 @@ class InstagramLoginActivity : ComponentActivity() {
             RESULT_OK,
             Intent().putStringArrayListExtra(EXTRA_COOKIES, payload),
         )
+        // The encrypted SessionStore is now the only copy. Leaving the same
+        // sessionid in the WebView's on-disk cookie jar would keep a plaintext
+        // credential around for no reason.
+        cookieManager.removeAllCookies(null)
+        cookieManager.flush()
         finish()
     }
 
@@ -243,6 +243,8 @@ class InstagramLoginActivity : ComponentActivity() {
         if (finished) return
         finished = true
         handler.removeCallbacksAndMessages(null)
+        CookieManager.getInstance().removeAllCookies(null)
+        CookieManager.getInstance().flush()
         setResult(RESULT_CANCELED)
         finish()
     }
@@ -250,6 +252,11 @@ class InstagramLoginActivity : ComponentActivity() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         runCatching {
+            // Also covers a back press: finishWithCookies/finishCancelled may
+            // not have run, and a captured sessionid must not stay in the
+            // WebView's plaintext cookie store.
+            CookieManager.getInstance().removeAllCookies(null)
+            CookieManager.getInstance().flush()
             webView.stopLoading()
             webView.destroy()
         }

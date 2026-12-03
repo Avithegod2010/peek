@@ -14,13 +14,13 @@ RepoType: git
 Repo: https://github.com/Avithegod2010/peek.git
 
 Builds:
-  - versionName: 1.5.0
-    versionCode: 8
-    commit: v1.5.0
+  - versionName: 1.7.0
+    versionCode: 10
+    commit: v1.7.0
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.5.0
-CurrentVersionCode: 8
+CurrentVersion: 1.7.0
+CurrentVersionCode: 10
