@@ -99,6 +99,11 @@ class SettingsViewModel : ViewModel() {
     fun setIncludePrivateInArchives(value: Boolean) =
         viewModelScope.launch { store.setIncludePrivateInArchives(value) }
 
+    fun setAutoUpdateCheck(value: Boolean) =
+        viewModelScope.launch { store.setAutoUpdateCheck(value) }
+
+    fun checkForUpdates() = ServiceLocator.updateController.check(manual = true)
+
     fun hidePrivateContent() {
         PrivateAccess.hide()
         viewModelScope.launch {

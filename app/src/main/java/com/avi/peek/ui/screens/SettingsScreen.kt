@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
@@ -127,6 +128,7 @@ fun SettingsScreen(
     onOpenAudit: () -> Unit = {},
     onOpenRateLimits: () -> Unit = {},
     onOpenSecurity: () -> Unit = {},
+    onOpenSupport: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -637,6 +639,34 @@ fun SettingsScreen(
                         title = "Export JSON archive",
                         subtitle = "Metadata for your cached, saved and liked posts",
                         onClick = { archiveJsonLauncher.launch("peek-archive.json") },
+                    )
+                }
+            }
+
+            item(key = "community") {
+                SettingsSection("Community & support", Icons.Rounded.Groups) {
+                    SettingsClickRow(
+                        icon = Icons.Rounded.Groups,
+                        title = "Community & support",
+                        subtitle = "Telegram group, bug reports and ideas",
+                        onClick = onOpenSupport,
+                    )
+                    SettingsClickRow(
+                        icon = Icons.Rounded.Refresh,
+                        title = "Check for updates",
+                        subtitle = if (BuildConfig.DEBUG) {
+                            "Debug builds do not self-update"
+                        } else {
+                            "Current version ${BuildConfig.VERSION_NAME}"
+                        },
+                        onClick = { viewModel.checkForUpdates() },
+                    )
+                    SettingsSwitch(
+                        icon = Icons.Rounded.Sync,
+                        title = "Check automatically",
+                        subtitle = "Once a day, from GitHub releases",
+                        checked = settings.autoUpdateCheck,
+                        onCheckedChange = { viewModel.setAutoUpdateCheck(it) },
                     )
                 }
             }
