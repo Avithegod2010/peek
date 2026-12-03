@@ -1,0 +1,5 @@
+1.7.0
+- Copias privadas portátiles (PEEK2): cifradas con contraseña, verificadas al restaurar y re-selladas para el dispositivo de destino.
+- Importaciones validadas como entrada hostil; el texto sin cifrar de la bóveda queda en una caché borrada al bloquear.
+- Sesión más segura, página Comunidad y soporte, y actualizaciones opcionales que verifican SHA-256 y el certificado.
+- Fiabilidad: mensajes claros de límite de tasa, mejores errores de descarga y correcciones de la pantalla de publicación.

@@ -1,0 +1,19 @@
+Peek is an unofficial Android app for quietly reading public Instagram profiles and revisiting saved posts. It is not affiliated with, endorsed by, or connected to Instagram or Meta.
+
+PUBLIC BROWSING, NO ACCOUNT
+Public profiles can be browsed without a Peek account or an Instagram login. Follow accounts locally, search by name, @handle or a pasted profile/post/reel link, explore curated creator packs, and open a full public grid with automatic pagination. Posts and reels open full-screen with carousel paging, pinch-to-zoom, video controls and picture-in-picture. Peek never posts, likes or comments on Instagram; likes, bookmarks and notes are local only. A read-only comments sheet is available when you choose to connect your own session.
+
+PRIVATE ACCOUNTS (OPTIONAL)
+Private accounts are only readable if you connect your own Instagram web session in Settings and that session already follows them. Peek never reads passwords; only session cookies are saved, encrypted with the Android Keystore. Sign-out removes them. Instagram may challenge or block web sign-in, and no particular private account is guaranteed to be readable.
+
+OFFLINE AND LIBRARY
+Cached posts, bookmarks, downloads and local search stay usable without a network. The library holds saved and locally liked posts, collections, private circles, a download queue, HTML/JSON archives and passphrase-encrypted backups. Private downloads are sealed in an encrypted vault that locks on a timer and hides content behind biometric/device unlock. Material You colours, AMOLED black, RTL layouts and adjustable text are included.
+
+PRIVACY AND NETWORK
+Following, likes, bookmarks, downloads and search history never leave the device. There is no Peek account, server, ads, analytics or crash reporting. Profile and media requests go to instagram.com and its CDN. Name discovery sends the search phrase to DuckDuckGo's public HTML endpoint, then reads the discovered Instagram profile directly. The optional update check queries GitHub's public API and release assets with a cookie-free client and can be turned off in Settings -> Community & support. Android cloud/adb backup is disabled; sensitive metadata is field-level AES-GCM encrypted with Android Keystore keys.
+
+BUILT-IN UPDATES
+Signed release builds check GitHub at most once a day and download a newer APK only after you agree. Before Android is asked to install it, the APK must match the SHA-256 in the release's SHA256SUMS.txt, have this package name, a higher versionCode and the same signing certificate. Debug builds never self-update; installation still needs your confirmation.
+
+LIMITATIONS
+Instagram can change its page shape or rate-limit guests at any time; Peek shows a clear message instead of failing silently. Guest comment text is not exposed by Instagram, so only the public count and a read-only hand-off are shown. "Download profile" can take a while and use several GB or significant mobile data; mass downloads may trigger temporary blocks. Media belongs to its creators: keep downloads private and do not redistribute them. The vault uses a 30-minute Keystore authentication window rather than a per-operation biometric prompt. Navigation, settings, security, vault and private-feed surfaces are translated into six languages, but some screen copy is still English. Android cannot stop rooted access, cameras or screen recorders that ignore FLAG_SECURE; Peek is best-effort.

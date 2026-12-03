@@ -1,0 +1,5 @@
+1.7.0
+- Backups privados portáteis (PEEK2): protegidos por senha, verificados na restauração e re-selados para o dispositivo de destino.
+- Importações tratadas como entrada hostil; o texto sem criptografia do cofre fica só em um cache apagado ao bloquear.
+- Sessão mais segura, página Comunidade e suporte e atualizações opcionais que conferem SHA-256 e o certificado.
+- Confiabilidade: mensagens claras de limite de taxa, melhores erros de download e correções na tela de publicação.
