@@ -50,7 +50,12 @@ class UpdateInstaller(private val context: Context) {
             }
             val callback = Intent(context, UpdateInstallReceiver::class.java)
                 .putExtra(UpdateInstallReceiver.EXTRA_SESSION_ID, sessionId)
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    PendingIntent.FLAG_MUTABLE
+                } else {
+                    0
+                }
             val pending = PendingIntent.getBroadcast(context, sessionId, callback, flags)
             session.commit(pending.intentSender)
         }
@@ -63,6 +68,7 @@ class UpdateInstaller(private val context: Context) {
  * app; a failure leaves the current version running and reports the reason.
  */
 class UpdateInstallReceiver : BroadcastReceiver() {
+    @android.annotation.SuppressLint("UnsafeIntentLaunch")
     override fun onReceive(context: Context, intent: Intent) {
         when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
