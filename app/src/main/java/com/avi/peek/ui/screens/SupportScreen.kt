@@ -44,10 +44,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.avi.peek.BuildConfig
+import com.avi.peek.R
 import com.avi.peek.di.ServiceLocator
 import com.avi.peek.ui.components.SimpleTopBar
 import com.avi.peek.util.openUrl
@@ -62,14 +67,16 @@ private const val PROFILE = "https://github.com/AviTheGod2010"
 @Composable
 fun SupportScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val shareText = stringResource(R.string.support_share_text, GITHUB)
+    val shareTitle = stringResource(R.string.support_share)
     Column(
         Modifier
             .fillMaxSize()
             .navigationBarsPadding(),
     ) {
         SimpleTopBar(
-            title = "Community & support",
-            subtitle = "Free · open source · community driven",
+            title = stringResource(R.string.support_title),
+            subtitle = stringResource(R.string.support_subtitle),
             onBack = onBack,
         )
         Column(
@@ -84,6 +91,7 @@ fun SupportScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(20.dp)) {
+                    // Decorative: the headline below names the community.
                     Icon(
                         Icons.Rounded.Groups,
                         contentDescription = null,
@@ -92,13 +100,13 @@ fun SupportScreen(onBack: () -> Unit) {
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Let's build Peek together.",
+                        stringResource(R.string.support_hero_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Share ideas, report problems and help make Peek better for everyone.",
+                        stringResource(R.string.support_hero_body),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -111,28 +119,29 @@ fun SupportScreen(onBack: () -> Unit) {
                             containerColor = MaterialTheme.colorScheme.primary,
                         ),
                     ) {
+                        // Decorative: the button's text is its accessible name.
                         Icon(
                             Icons.Rounded.Send,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Join our Telegram community")
+                        Text(stringResource(R.string.support_join_telegram))
                     }
                 }
             }
 
-            SectionLabel("FEEDBACK & DEVELOPMENT")
-            SupportRow(Icons.Rounded.BugReport, "Report a bug", "Create an issue on GitHub") {
+            SectionLabel(stringResource(R.string.support_section_feedback))
+            SupportRow(Icons.Rounded.BugReport, stringResource(R.string.support_report_bug), stringResource(R.string.support_report_bug_subtitle)) {
                 context.openUrl(ISSUES)
             }
-            SupportRow(Icons.Rounded.Lightbulb, "Suggest a feature", "Tell us what you'd like to see") {
+            SupportRow(Icons.Rounded.Lightbulb, stringResource(R.string.support_suggest_feature), stringResource(R.string.support_suggest_feature_subtitle)) {
                 context.openUrl(FEATURE)
             }
-            SupportRow(Icons.Rounded.MailOutline, "Contact developer", "Send feedback privately") {
+            SupportRow(Icons.Rounded.MailOutline, stringResource(R.string.support_contact), stringResource(R.string.support_contact_subtitle)) {
                 context.openUrl(TELEGRAM)
             }
-            SupportRow(Icons.Rounded.Forum, "Community discussions", "Ask questions and share ideas") {
+            SupportRow(Icons.Rounded.Forum, stringResource(R.string.support_community), stringResource(R.string.support_community_subtitle)) {
                 context.openUrl(TELEGRAM)
             }
 
@@ -146,21 +155,18 @@ fun SupportScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(10.dp))
 
-            SectionLabel("SUPPORT THE PROJECT")
-            SupportRow(Icons.Rounded.StarBorder, "Star on GitHub", "Support open-source development") {
+            SectionLabel(stringResource(R.string.support_section_project))
+            SupportRow(Icons.Rounded.StarBorder, stringResource(R.string.support_star), stringResource(R.string.support_star_subtitle)) {
                 context.openUrl(GITHUB)
             }
-            SupportRow(Icons.Rounded.Code, "View source code", "Explore and contribute") {
+            SupportRow(Icons.Rounded.Code, stringResource(R.string.support_source), stringResource(R.string.support_source_subtitle)) {
                 context.openUrl(GITHUB)
             }
-            SupportRow(Icons.Rounded.Public, "More projects", "Discover my other applications") {
+            SupportRow(Icons.Rounded.Public, stringResource(R.string.support_more_projects), stringResource(R.string.support_more_projects_subtitle)) {
                 context.openUrl(PROFILE)
             }
-            SupportRow(Icons.Rounded.Share, "Share Peek", "Recommend the app to a friend") {
-                context.shareText(
-                    "Peek — a quiet, offline-first viewer for public Instagram profiles.\n$GITHUB",
-                    "Share Peek",
-                )
+            SupportRow(Icons.Rounded.Share, stringResource(R.string.support_share), stringResource(R.string.support_share_subtitle)) {
+                context.shareText(shareText, shareTitle)
             }
 
             Spacer(Modifier.height(10.dp))
@@ -173,18 +179,19 @@ fun SupportScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(10.dp))
 
-            SectionLabel("APP")
+            SectionLabel(stringResource(R.string.support_section_app))
             if (!BuildConfig.DEBUG) {
                 SupportRow(
                     Icons.Rounded.Refresh,
-                    "Check for updates",
-                    "Current version ${BuildConfig.VERSION_NAME}",
+                    stringResource(R.string.support_check_updates),
+                    stringResource(R.string.support_current_version, BuildConfig.VERSION_NAME),
                 ) {
                     ServiceLocator.updateController.check(manual = true)
                 }
             }
 
             Spacer(Modifier.height(22.dp))
+            // Decorative: the footer line below carries the message.
             Icon(
                 Icons.Rounded.Favorite,
                 contentDescription = null,
@@ -193,7 +200,7 @@ fun SupportScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Free · Open source · Community driven",
+                stringResource(R.string.support_footer),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -226,6 +233,9 @@ private fun SupportRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
+            // There are no icon-only buttons here: merging the row makes the
+            // title and subtitle the announced label of the whole click target.
+            .semantics(mergeDescendants = true) { role = Role.Button }
             .padding(horizontal = 10.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -237,6 +247,7 @@ private fun SupportRow(
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
+            // Decorative: the row's title and subtitle describe the action.
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -247,6 +258,7 @@ private fun SupportRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        // Decorative affordance; the row itself is already a labelled button.
         Icon(
             Icons.Rounded.ChevronRight,
             contentDescription = null,

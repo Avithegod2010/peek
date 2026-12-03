@@ -15,8 +15,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.avi.peek.R
 import com.avi.peek.di.ServiceLocator
 import com.avi.peek.update.UpdateState
 import com.avi.peek.util.fileSize
@@ -24,12 +26,14 @@ import com.avi.peek.util.fileSize
 /**
  * One place for the update prompt, so Settings, Support and the startup check
  * all produce the same dialog. Debug builds never reach this state because the
- * controller disables itself.
+ * controller disables itself. There are no icon-only controls: every button is
+ * labelled by its text, which TalkBack announces as its name.
  */
 @Composable
 fun UpdateGate() {
     val context = LocalContext.current
     val state by ServiceLocator.updateController.state.collectAsStateWithLifecycle()
+    val upToDateMessage = stringResource(R.string.update_toast_current)
 
     LaunchedEffect(Unit) {
         ServiceLocator.updateController.checkIfDue()
@@ -37,7 +41,7 @@ fun UpdateGate() {
 
     LaunchedEffect(state) {
         if (state is UpdateState.UpToDate) {
-            Toast.makeText(context, "Peek is up to date.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, upToDateMessage, Toast.LENGTH_SHORT).show()
             ServiceLocator.updateController.dismiss()
         }
     }
@@ -45,12 +49,11 @@ fun UpdateGate() {
     when (val current = state) {
         is UpdateState.Available -> AlertDialog(
             onDismissRequest = { ServiceLocator.updateController.dismiss() },
-            title = { Text("Peek ${current.info.versionName} is available") },
+            title = { Text(stringResource(R.string.update_available_title, current.info.versionName)) },
             text = {
                 Column {
                     Text(
-                        "A newer release is on GitHub. " +
-                            "It is checksum-verified and signed with the same key before Android installs it.",
+                        stringResource(R.string.update_available_body),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(Modifier.height(6.dp))
@@ -63,18 +66,18 @@ fun UpdateGate() {
             },
             confirmButton = {
                 TextButton(onClick = { ServiceLocator.updateController.downloadAndInstall() }) {
-                    Text("Download & install")
+                    Text(stringResource(R.string.update_download_install))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { ServiceLocator.updateController.dismiss() }) {
-                    Text("Later")
+                    Text(stringResource(R.string.update_later))
                 }
             },
         )
         is UpdateState.Downloading -> AlertDialog(
             onDismissRequest = {},
-            title = { Text("Downloading update") },
+            title = { Text(stringResource(R.string.update_downloading_title)) },
             text = {
                 Column {
                     LinearProgressIndicator(
@@ -83,7 +86,7 @@ fun UpdateGate() {
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "${(current.fraction * 100).toInt()}%",
+                        stringResource(R.string.update_percent, (current.fraction * 100).toInt()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -93,31 +96,28 @@ fun UpdateGate() {
         )
         is UpdateState.NeedsPermission -> AlertDialog(
             onDismissRequest = { ServiceLocator.updateController.dismiss() },
-            title = { Text("Allow the install") },
+            title = { Text(stringResource(R.string.update_permission_title)) },
             text = {
-                Text(
-                    "Android needs permission for Peek to install the downloaded update. " +
-                        "Open the setting, allow this app, then tap update again.",
-                )
+                Text(stringResource(R.string.update_permission_body))
             },
             confirmButton = {
                 TextButton(onClick = { ServiceLocator.updateController.openInstallPermissionSettings() }) {
-                    Text("Open settings")
+                    Text(stringResource(R.string.update_open_settings))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { ServiceLocator.updateController.dismiss() }) {
-                    Text("Not now")
+                    Text(stringResource(R.string.update_not_now))
                 }
             },
         )
         is UpdateState.Error -> AlertDialog(
             onDismissRequest = { ServiceLocator.updateController.dismiss() },
-            title = { Text("Update failed") },
+            title = { Text(stringResource(R.string.update_failed_title)) },
             text = { Text(current.message) },
             confirmButton = {
                 TextButton(onClick = { ServiceLocator.updateController.dismiss() }) {
-                    Text("OK")
+                    Text(stringResource(R.string.update_ok))
                 }
             },
         )

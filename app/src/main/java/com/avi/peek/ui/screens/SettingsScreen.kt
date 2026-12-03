@@ -679,6 +679,15 @@ fun SettingsScreen(
                         subtitle = "An offline-first viewer for public Instagram profiles.",
                     )
                     SettingsClickRow(
+                        icon = Icons.Rounded.Refresh,
+                        title = stringResource(R.string.settings_revisit_guide),
+                        subtitle = stringResource(R.string.settings_revisit_guide_subtitle),
+                        onClick = {
+                            haptics.tap()
+                            viewModel.revisitGuide(onBack)
+                        },
+                    )
+                    SettingsClickRow(
                         icon = Icons.Rounded.Code,
                         title = "Source code",
                         subtitle = "github.com/Avithegod2010/peek",

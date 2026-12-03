@@ -65,6 +65,12 @@ import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
 import coil.request.ImageRequest
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import com.avi.peek.R
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -205,8 +211,20 @@ fun Avatar(
             ),
         )
     }
+    // A clickable avatar is a button, not an image. Without a name TalkBack
+    // reads the initial letter inside it, which says nothing about the action.
+    val openDescription = if (username.isNotBlank()) {
+        stringResource(R.string.avatar_open_profile, username)
+    } else {
+        stringResource(R.string.avatar_open_profile_default)
+    }
     val clickModifier = if (onClick != null) {
-        Modifier.clickable(onClick = onClick)
+        Modifier
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = openDescription
+            }
     } else {
         Modifier
     }

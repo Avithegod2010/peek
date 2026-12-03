@@ -104,6 +104,19 @@ class SettingsViewModel : ViewModel() {
 
     fun checkForUpdates() = ServiceLocator.updateController.check(manual = true)
 
+    /**
+     * Replays the first-use guide without destroying anything. The only write
+     * here is the onboarded preference: no repository clear, no download queue
+     * purge, no vault seal and no account disconnect. The callback runs after
+     * the write so a navigation-driven ViewModel clear cannot cancel it.
+     */
+    fun revisitGuide(onDone: () -> Unit) {
+        viewModelScope.launch {
+            store.setOnboarded(false)
+            onDone()
+        }
+    }
+
     fun hidePrivateContent() {
         PrivateAccess.hide()
         viewModelScope.launch {
