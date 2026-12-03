@@ -70,9 +70,11 @@ Do not claim reproducibility until it is demonstrated.
 
 ## fdroiddata metadata (ready to paste into `fdroiddata/metadata/com.avi.peek.yml`)
 
-Replace `<FULL_COMMIT_HASH>` with the 40-character commit hash of the exact
-release tag. The local `fdroid/com.avi.peek.yml` is updated at release-prep time
-to the same values.
+The recipe below uses the full hash of the v1.8.0 code commit
+`8de60c7b76c815e01289aefb4fa7e8e86119708a`, which contains the version bump and
+all code changes. `fdroid/com.avi.peek.yml` in the app repository is set to the
+same value. If Anish tags a later commit, keep this hash unless that commit also
+changes build inputs; a docs-only follow-up commit does not change the build.
 
 ```yaml
 Categories:
@@ -108,7 +110,7 @@ Repo: https://github.com/Avithegod2010/peek.git
 Builds:
   - versionName: '1.8.0'
     versionCode: 11
-    commit: <FULL_COMMIT_HASH>
+    commit: 8de60c7b76c815e01289aefb4fa7e8e86119708a
     subdir: app
     gradle:
       - yes
@@ -164,7 +166,8 @@ use https://gitlab.com/fdroid/rfp/issues.
 ## Still open
 
 - [ ] Owner approves anti-features and the signing trade-off.
-- [ ] `v1.8.0` tag exists and the full commit hash is inserted.
+- [ ] `v1.8.0` tag exists and points at a commit with these build inputs; the
+      recipe hash is already set to `8de60c7b76c815e01289aefb4fa7e8e86119708a`.
 - [ ] Reproducible-build experiment recorded (pass or fail, honestly).
 - [ ] App age ≥3 months or maintainer exception confirmed.
 - [ ] Fastlane screenshots approved (third-party public content risk).

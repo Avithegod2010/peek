@@ -22,7 +22,7 @@ Repo: https://github.com/Avithegod2010/peek.git
 Builds:
   - versionName: 1.8.0
     versionCode: 11
-    commit: REPLACE_WITH_FULL_RELEASE_COMMIT_HASH
+    commit: 8de60c7b76c815e01289aefb4fa7e8e86119708a
     subdir: app
     gradle:
       - yes
