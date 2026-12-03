@@ -99,11 +99,27 @@ dash means there is no automated test for that claim yet.
 | Private media never enters the public gallery | `VisibilityPolicyTest`, repository gate | — | — | yes |
 | App lock re-arms when Peek leaves the screen | `AppLockStateTest` | — | #3 | yes |
 
+## Updates and support
+
+| Guarantee | JVM | Device | Manual | CI |
+| --- | --- | --- | --- | --- |
+| Version comparison is numeric and malformed tags never look newer | `UpdateLogicTest` | — | — | yes |
+| Checksum parser selects the APK's own hash and rejects malformed lines | `UpdateLogicTest` | — | — | yes |
+| Update requests are HTTPS and GitHub-hosted only | `UpdateLogicTest` | — | — | yes |
+| APK checksum, package name, versionCode and signing certificate are verified before install | code review + `UpdateClient` | — | install on a published release | — |
+| Debug builds never self-update | controller guard | — | — | — |
+| Automatic check is once a day and can be disabled | settings + controller | — | Settings switch | — |
+| Support page opens Telegram/GitHub links and shares | — | — | tap each row | — |
+
 ## UI and accessibility
 
 | Guarantee | JVM | Device | Manual | CI |
 | --- | --- | --- | --- | --- |
 | 48dp icon targets | `IconTouchTargetJvmTest` | — | — | yes |
+| Post action row wraps instead of collapsing | — | checked 2026-12-03 | — | — |
+| Carousel arrows and dots navigate a multi-image post | — | — | open a carousel | — |
+| Download ring survives the download finishing mid-frame | — | crash log 2026-12-03; fixed | retry a download | — |
+| Request timeline keys stay unique within a millisecond | — | crash log 2026-12-03; fixed | open Security center | — |
 | Shared composables match goldens | `ScreenshotBaselineTest` (CI only) | — | — | yes |
 | `FLAG_SECURE` on private screens | — | `ComponentUiTest` + A/B pass 2026-12-03 | #3 | compile |
 | Clipboard clears after 60s | — | — | — | — |

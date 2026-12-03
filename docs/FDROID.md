@@ -79,5 +79,14 @@ The important checks are the Gradle build succeeding, the package name
   session; guest requests carry no cookies.
 - No Peek server
 
+## In-app updates and F-Droid
+
+The release build requests `REQUEST_INSTALL_PACKAGES` so it can hand a verified
+GitHub release APK to Android's installer. The updater compares signing
+certificates before asking, so an F-Droid-signed build will **not** install a
+GitHub-signed APK: it reports the mismatch instead. F-Droid users should keep
+updating through F-Droid, and can turn the automatic check off in Settings.
+The check contacts only GitHub's public API and release hosts, with no cookies.
+
 The only network calls are public Instagram pages, Instagram's CDN and the
 optional DuckDuckGo HTML name-search fallback. Both are user-triggered.

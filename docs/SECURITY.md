@@ -1,8 +1,9 @@
 # Security model
 
 Peek is a local-only viewer. It has no Peek account, server, analytics or crash
-reporting. The only network destinations are Instagram, Instagram's CDN and
-DuckDuckGo's HTML search endpoint.
+reporting. The network destinations are Instagram, Instagram's CDN,
+DuckDuckGo's HTML search endpoint, and GitHub's public release API/asset hosts
+for the optional update check (cookie-free and switchable off).
 
 This document separates **implemented**, **automatically tested** and
 **device-verified** behaviour. Anything not marked device-verified has only run
@@ -84,6 +85,25 @@ not store it, cannot recover it, and does not add a second recovery path.
 
 The non-private JSON/HTML archive import is bounded to 16 MB and still accepts
 older plaintext files.
+
+## In-app updates
+
+Automatic checks run at most once a day on release builds and can be disabled.
+The update path deliberately has its own HTTP client with no cookie jar, so the
+Instagram session can never be attached to a GitHub request.
+
+Before Android is asked to install anything, the downloaded APK must:
+
+- come from `github.com` / GitHub's release-asset hosts over HTTPS (redirects
+  are checked by the same allowlist);
+- match the SHA-256 published in the release's `SHA256SUMS.txt`;
+- have this app's package name, a higher `versionCode`, and the same signing
+  certificate as the installed app.
+
+Android's own package installer still shows the confirmation screen. A debug
+build never self-updates: its package id is different and the release APK is
+not signed for it. `REQUEST_INSTALL_PACKAGES` exists only so the release build
+can hand the verified file to the installer.
 
 ## Protected in the UI
 

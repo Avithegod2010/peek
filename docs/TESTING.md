@@ -25,11 +25,12 @@ Covers:
 - private-content visibility policy and app-lock state
 - SSR profile, post, comments and malformed-payload parsing, plus committed
   page fixtures that fail when the upstream shape changes
+- version comparison, checksum parsing and update-host allowlisting
 - media JSON helpers
 - screenshot baselines for the shared composables (see below)
 
-Last full run: **125 tests, 0 failures, 5 skipped** (the CI-only screenshot
-goldens) on 2026-12-03, `1m07s` on the 8 GB development machine.
+Last full run: **129 tests, 0 failures, 5 skipped** (the CI-only screenshot
+goldens) on 2026-12-03.
 
 ## Screenshot baselines (JVM golden images)
 

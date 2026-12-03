@@ -8,7 +8,7 @@ Last updated: 2026-12-03
 | Branch | `release/v1.7.0` (local; pushed as a draft PR for CI) |
 | Base | `main` after PR #19/#20 and the duplicate-workflow cleanup |
 | Published release | `v1.6.0` (signed, versionCode 9) |
-| JVM suite | **125 tests, 0 failures, 5 skipped** (CI-only goldens), 1m07s |
+| JVM suite | **129 tests, 0 failures, 5 skipped** (CI-only goldens) |
 | Build | `assembleDebug` + `assembleRelease` successful; debug 24.01 MB, unsigned release 3.46 MB (post-fix build) |
 | Instrumented compile | green (`compileDebugAndroidTestKotlin`, local and CI) |
 | Instrumented suite | **18/18 on SM-S942B / API 37, 2026-12-03** (clean `--no-build-cache` rebuild) |
@@ -27,6 +27,25 @@ cold runner resolved a Kotlin plugin-marker POM from the Gradle Plugin Portal
 hash did not match. The metadata workflow regenerated the same hashes from
 Maven Central, the job was rerun, and all checks passed. No metadata change was
 needed.
+
+### Post-verification additions (owner request)
+
+After the device pass the owner asked for three things, implemented on the same
+branch:
+
+- **Download crash**: the device crash buffer showed two real bugs, both
+  fixed: the download ring at `PostScreen.kt` read `downloadProgress!!` inside
+  the `CircularProgressIndicator` progress lambda, which runs after the next
+  frame and NPE'd when the download finished in between; and the request
+  timeline used `timestamp-label-outcome` as a `LazyColumn` key, which
+  collided when two events landed in the same millisecond. The ring now uses a
+  null-safe fallback, and the three timeline lists include the row index in
+  their keys. (The earlier 17/18 instrumented runs were a separate stale
+  build-cache issue, D1.)
+- **Carousel navigation**: previous/next arrows and page dots were added to the
+  post pager, so navigation no longer depends on edge swipes that Android's
+  back gesture can steal.
+- **Community & support** page and **built-in updates** (see below).
 
 ## Device verification (2026-12-03)
 
@@ -77,6 +96,7 @@ or allow Instagram through before the live-network checks can pass.
 | 2026-12-03 | Independent security + code review; backup authorization, legacy-restore data loss, staging sweep and rollback fixes | implemented, auto-verified |
 | 2026-12-03 | Device pass: 18/18 instrumented, force-stop, FLAG_SECURE, upgrade proxy | verified |
 | 2026-12-03 | Post action row, product-type label, download error mapping fixed | implemented, auto-verified; layout checked on device |
+| 2026-12-03 | Community & support page; in-app GitHub updater; carousel arrows/dots; download worker hardening | implemented, auto-verified; device check pending |
 | 2026-12-03 | Docs, root policy, release notes, version metadata | completed |
 
 ## What is verified automatically

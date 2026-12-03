@@ -143,6 +143,8 @@ Sometimes you just want to see what a few public accounts are sharing, without s
 - **Backup/export privacy controls** - private content is excluded by default from backups and archives
 - **Portable encrypted private backup v3** - private metadata and media in an authenticated container that restores on another installation and re-seals with that device's Keystore key; v2 backups still restore where this device can decrypt them
 - Biometric / device-lock app lock, a private-vault biometric gate and a one-handed Home search action
+- **Community & support** page with the Telegram group, GitHub issues, source links and sharing
+- **Built-in updates** - checks the GitHub release once a day (can be turned off), verifies the APK's SHA-256 and signing certificate, then hands it to Android's installer
 - App language picker for English, Hindi, Spanish, Portuguese, Arabic and Japanese, with RTL layouts and an onboarding language shortcut
 - Launcher shortcuts for Search, Saved, Downloads, Security center and the private feed
 - Adaptive navigation rail on tablets and foldables, bottom bar on phones, and a two-pane profile on wide screens
@@ -247,7 +249,7 @@ This mode is additive. It is used only to request private profiles your own sess
 
 ## 🔒 Privacy
 
-Following, likes, bookmarks, downloads and local search history never leave the device. Peek has no analytics, no crash reporting and no Peek server. Profile and media requests go to `instagram.com` / Instagram's CDN. Name discovery sends the search phrase to DuckDuckGo's public HTML endpoint, and then reads the discovered Instagram profile directly. If you use the optional signed-in mode, your Instagram session cookies are encrypted locally with the Android Keystore and are never sent anywhere except Instagram itself.
+Following, likes, bookmarks, downloads and local search history never leave the device. Peek has no analytics, no crash reporting and no Peek server. Profile and media requests go to `instagram.com` / Instagram's CDN. Name discovery sends the search phrase to DuckDuckGo's public HTML endpoint, and then reads the discovered Instagram profile directly. The update check asks GitHub's public API for the latest release; it is the only other destination, uses a cookie-free client, and can be turned off in Settings → Community & support. If you use the optional signed-in mode, your Instagram session cookies are encrypted locally with the Android Keystore and are never sent anywhere except Instagram itself.
 
 ## Security notes
 
@@ -267,7 +269,8 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the full threat model and known lim
 - The download queue is persisted so pending posts return after a process death.
 - The GitHub APK assets up to v1.4.0 are **debug builds** signed with the standard debug key. Releases from v1.5.0 onward are signed, non-debuggable release builds with published SHA-256 checksums; prefer those or an F-Droid build for production use.
 - The repository contains no signing keystores, API keys, session cookies or account credentials.
-- Name discovery sends the search phrase to DuckDuckGo's public HTML endpoint; profile and media requests go to Instagram. There is no Peek server.
+- Name discovery sends the search phrase to DuckDuckGo's public HTML endpoint; profile and media requests go to Instagram. The update check contacts GitHub's public API and release asset host only, with no cookies. There is no Peek server.
+- Updates are verified before Android is asked to install them: the APK must match the SHA-256 in the release's `SHA256SUMS.txt`, carry the same package name, a higher versionCode and the same signing certificate. Debug builds never self-update.
 
 ## Downloads and fair use
 

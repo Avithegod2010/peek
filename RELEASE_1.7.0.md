@@ -1,7 +1,7 @@
 # Peek 1.7.0 — trust and stability
 
-Released: pending. This is a security and reliability release; there are no new
-browsing features.
+Released: pending. This is a security and reliability release, plus a support
+page and built-in updates; there are no new browsing features.
 
 ## Portable private backups
 
@@ -55,6 +55,16 @@ space, and committed only after validation.
 - Sign-out clears the HTTP cookie jar; guest requests carry no cookies and
   Instagram cookies are never sent to the CDN.
 
+## Support and updates
+
+- **Community & support** in Settings: the Telegram group, GitHub bug reports
+  and feature requests, source code, more projects and sharing.
+- **Built-in updates**: Peek checks the GitHub release at most once a day (the
+  switch is in Settings), downloads a newer APK only when you agree, verifies
+  its SHA-256 and signing certificate, and hands it to Android's installer.
+  Debug builds never self-update. The check uses a cookie-free client and can
+  be turned off.
+
 ## Reliability
 
 - `Retry-After` is read and shown. Short pauses are waited on once; long ones
@@ -74,9 +84,12 @@ space, and committed only after validation.
   phone's VPN, the missing fingerprint touch and the absent signed build.
 - Fixed from that pass: the post action row now wraps instead of squeezing
   "Add note" to one letter per line; internal `product_type` values render as
-  Post/Carousel/Reel/Video; download 4xx/5xx responses are classified as
-  login/blocked/server/unknown instead of "no connection", and the queue shows
-  the actionable message.
+  Post/Carousel/Reel/Video; carousel posts have previous/next arrows and page
+  dots in addition to the swipe; a download finishing mid-frame no longer
+  crashes the post screen; the request timeline no longer uses colliding
+  `LazyColumn` keys; download 4xx/5xx responses are classified as
+  login/blocked/server/unknown instead of "no connection", and a failed
+  download reports on the queue without taking the process down.
 - New JVM coverage for the container, cross-key restore, wrong passphrase,
   truncation, tampering, zip-slip, absolute paths, manifest mismatch, vault
   data-loss paths, playback cache, session isolation, login policy,
