@@ -31,9 +31,10 @@ has been submitted, published, deployed, tagged or merged.
    `.github/DISCUSSIONS_SETUP.md`.
 7. **Approve website deployment** — out of scope for me: you said you will
    supply the website yourself. I created no site files and previewed none.
-8. **Approve production release publishing** — inspect the signed APK and
-   checksums, then decide about the tag, GitHub release and in-app update
-   target. I will not tag or publish without your go-ahead.
+8. **Approve production release publishing** — **done**: you approved on
+   2026-12-03; the `v1.8.0` tag published a signed GitHub release with
+   `SHA256SUMS.txt`. Verify the in-app update flow from an older signed install
+   (#10 below). Nothing was submitted to a store.
 9. **Review and approve OpenAPK and F-Droid submissions** — packages are
    ready to paste in `docs/distribution/`, including the fdroiddata merge
    request. None were submitted. Confirm the NonFreeNet anti-feature decision

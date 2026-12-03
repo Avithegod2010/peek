@@ -6,15 +6,15 @@ Last updated: 2026-12-03 (v1.8.0 launch preparation)
 | --- | --- |
 | Version | `1.8.0`, `versionCode` 11 (unpublished launch candidate) |
 | v1.8.0 tracker | `docs/development/v1.8.0.md`; website explicitly out of scope by owner instruction |
-| Branch | `release/v1.8.0` prepared locally from `release/v1.7.0`; **not pushed** |
+| Branch | `release/v1.8.0` pushed; draft PR #28 with all checks green |
 | Base | v1.7.0 code on `b01dc13`, whose CI was green (build, Gitleaks, freshness) |
-| Published release | `v1.6.0` (signed, versionCode 9) |
+| Published release | `v1.8.0` (signed, versionCode 11), published 2026-12-03 via tag `v1.8.0` |
 | JVM suite | **129 tests, 0 failures, 5 skipped** (CI-only goldens), after the v1.8.0 code changes |
 | Build | signed release `assembleRelease` successful; APK verified non-debuggable with the existing production certificate |
 | Instrumented compile | green (`compileDebugAndroidTestKotlin`), including the new `AccessibilitySemanticsTest` |
 | Instrumented suite | **18/18 on SM-S942B / API 37, 2026-12-03** for v1.7.0; the new accessibility test compiles but was not run on a device |
 | Device verification | partial: force-stop, FLAG_SECURE, upgrade proxy and failure paths pass; live Instagram, biometric and backup paths blocked by the owner's VPN/fingerprint/session |
-| CI | green for v1.7.0 on `b01dc13`; v1.8.0 not pushed to CI without approval |
+| CI | green for v1.8.0 on PR #28: build 8m15s, freshness 13m40s, Gitleaks pass; signed release workflow green on `v1.8.0` |
 
 ## Artifacts (local, git-ignored)
 

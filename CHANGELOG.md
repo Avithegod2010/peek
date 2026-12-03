@@ -4,17 +4,18 @@ All notable changes to Peek are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 Semantic Versioning.
 
-Status note: tags exist through `v1.6.0`. **1.7.0 and 1.8.0 are unreleased
-candidates** — neither has a tag or a published signed release. Their summaries
-below come from prepared release notes, not from published downloads. Full
-notes: [1.8.0](docs/releases/v1.8.0.md), [1.7.0](docs/releases/v1.7.0.md),
+Status note: `v1.8.0` is published (signed APK and checksums on GitHub).
+`v1.7.0` remains an **unreleased candidate**: it has no tag or published
+release, and its summary below comes from prepared release notes. Full notes:
+[1.8.0](docs/releases/v1.8.0.md), [1.7.0](docs/releases/v1.7.0.md),
 [1.6.0](docs/releases/v1.6.0.md) and
 [RELEASE_1.5.0.md](RELEASE_1.5.0.md).
 
-## [1.8.0] — Unreleased candidate
+## [1.8.0] — 2026-12-03
 
-Public-launch preparation. Version `1.8.0`, versionCode `11`. Nothing was
-published, submitted, tagged or merged.
+Public-launch release. Version `1.8.0`, versionCode `11`. GitHub release
+published with a signed APK and `SHA256SUMS.txt`. Store listings, external
+submissions and announcements remain unapproved and were not sent.
 
 ### Added
 

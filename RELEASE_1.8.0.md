@@ -1,6 +1,7 @@
 # Peek 1.8.0 — public launch candidate
 
-Status: **prepared, not published**. No tag, GitHub release, store listing or
+Status: **GitHub release published 2026-12-03** (tag `v1.8.0`, signed APK and
+`SHA256SUMS.txt` attached). No store listing, external submission or
 announcement has been created. Version name `1.8.0`, versionCode `11`.
 
 This is the first release prepared for a public launch. It keeps the v1.7.0

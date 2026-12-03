@@ -4,7 +4,7 @@
 
 **A quiet Android reader for public Instagram profiles — no account needed.**
 
-[⬇️ Download the latest stable APK (v1.6.0)](https://github.com/Avithegod2010/peek/releases/download/v1.6.0/peek-1.6.0-release.apk) · [📸 See the app](#screenshots) · [🔒 Privacy](#privacy) · [Install with Obtainium](obtainium://add/https://github.com/Avithegod2010/peek)
+[⬇️ Download the latest stable APK (v1.8.0)](https://github.com/Avithegod2010/peek/releases/download/v1.8.0/peek-1.8.0-release.apk) · [📸 See the app](#screenshots) · [🔒 Privacy](#privacy) · [Install with Obtainium](obtainium://add/https://github.com/Avithegod2010/peek)
 
 <!-- Website link goes here once Anish supplies and approves the site. -->
 
