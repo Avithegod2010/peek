@@ -1,0 +1,5 @@
+1.8.0
+- Guía de inicio más clara: seguimiento local, lectura sin conexión, modo invitado frente al inicio de sesión opcional y datos privados; "Revisar guía" en Ajustes.
+- Accesibilidad: mejores etiquetas para TalkBack, objetivos de 48 dp, movimiento reducido, texto ampliable, tema oscuro/AMOLED y RTL.
+- Seis idiomas; el texto de inicio y soporte ya usa recursos de cadena. Las traducciones necesitan revisión nativa.
+- Incluye las copias cifradas portátiles, la bóveda reforzada y las actualizaciones verificadas de 1.7.0.

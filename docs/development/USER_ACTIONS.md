@@ -1,9 +1,49 @@
 # Things only Anish can do
 
-Updated: 2026-12-02. Nothing here blocks the code work; each item gates a claim,
-not a commit. Do not uninstall the only copy of your data for any of these.
+Updated: 2026-12-03. Nothing here blocks the code work; each item gates a claim
+or an approval, not a commit. Do not uninstall the only copy of your data for
+any of these.
 
-## Outstanding right now
+## v1.8.0 public launch — approvals only you can give
+
+Everything in this section has been prepared locally and is **waiting**. Nothing
+has been submitted, published, deployed, tagged or merged.
+
+1. **Approve the final name and branding.** Current name is Peek; "Quiet Social
+   Reader" and "More of what matters. Less of what doesn't." are *proposals*
+   only. Note the name collision with another open-source Instagram link
+   viewer also called Peek (see `docs/BRANDING.md`). Package `com.avi.peek` and
+   the production signing key are unchanged.
+2. **Review the app icon and all launch graphics.** In particular the Fastlane
+   feature graphic and the screenshots: the current screenshots show public
+   Instagram content belonging to third parties and may need replacement with
+   synthetic/owned images before publication (`fastlane/METADATA_REVIEW.md`).
+3. **Test onboarding on your phone** with the installed debug build, including
+   Skip and Revisit, and tell me what is unclear.
+4. **Test accessibility and language settings**: TalkBack navigation, text
+   scaling, contrast, dark/AMOLED, reduced motion, RTL (Arabic), tablet or
+   foldable layout if available. Flag translations that need a native speaker.
+5. **Capture approved real-device screenshots** for the README, Fastlane and
+   store metadata. I will not publish screenshots I cannot verify.
+6. **Approve GitHub Discussions and other repository settings.** Enabling
+   Discussions and creating categories must be done by you in the GitHub UI;
+   no API can create categories and I changed no settings. See
+   `.github/DISCUSSIONS_SETUP.md`.
+7. **Approve website deployment** — out of scope for me: you said you will
+   supply the website yourself. I created no site files and previewed none.
+8. **Approve production release publishing** — inspect the signed APK and
+   checksums, then decide about the tag, GitHub release and in-app update
+   target. I will not tag or publish without your go-ahead.
+9. **Review and approve OpenAPK and F-Droid submissions** — packages are
+   ready to paste in `docs/distribution/`, including the fdroiddata merge
+   request. None were submitted. Confirm the NonFreeNet anti-feature decision
+   and the signing-key trade-off first.
+10. **Publish or approve promotional announcements** — drafts are in
+    `docs/marketing/`. Several communities restrict AI-created projects or
+    self-promotion; do not post where ineligible, and disclose AI assistance
+    honestly.
+
+## Outstanding right now (v1.7.0 device proof)
 
 The automated gates and the instrumented suite pass; the 2026-12-03 device pass
 verified force-stop, `FLAG_SECURE`, the upgrade proxy and the download failure

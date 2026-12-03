@@ -120,6 +120,10 @@ dash means there is no automated test for that claim yet.
 | Carousel arrows and dots navigate a multi-image post | — | — | open a carousel | — |
 | Download ring survives the download finishing mid-frame | — | crash log 2026-12-03; fixed | retry a download | — |
 | Request timeline keys stay unique within a millisecond | — | crash log 2026-12-03; fixed | open Security center | — |
+| First-use guide explains guest mode, local follows, offline, failures and private data | — | — | onboarding on a fresh install | — |
+| Settings → Revisit guide replays onboarding without deleting data | `SettingsViewModel.revisitGuide()` only sets `onboarded=false` | — | tap the row and check library counts | — |
+| TalkBack labels on the guide, Avatar, support and update surfaces | `AccessibilitySemanticsTest` (compiles) | not run | TalkBack pass | — |
+| 72 new localised keys present in all six locales | resource-key check by the implementation pass; no automated CI gate | — | native review | — |
 | Shared composables match goldens | `ScreenshotBaselineTest` (CI only) | — | — | yes |
 | `FLAG_SECURE` on private screens | — | `ComponentUiTest` + A/B pass 2026-12-03 | #3 | compile |
 | Clipboard clears after 60s | — | — | — | — |

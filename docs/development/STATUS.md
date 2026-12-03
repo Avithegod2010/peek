@@ -1,25 +1,34 @@
 # Development status
 
-Last updated: 2026-12-03
+Last updated: 2026-12-03 (v1.8.0 launch preparation)
 
 | Item | State |
 | --- | --- |
-| Version | `1.7.0`, `versionCode` 10 |
-| Branch | `release/v1.7.0` (local; pushed as a draft PR for CI) |
-| Base | `main` after PR #19/#20 and the duplicate-workflow cleanup |
+| Version | `1.8.0`, `versionCode` 11 (unpublished launch candidate) |
+| v1.8.0 tracker | `docs/development/v1.8.0.md`; website explicitly out of scope by owner instruction |
+| Branch | `release/v1.8.0` prepared locally from `release/v1.7.0`; **not pushed** |
+| Base | v1.7.0 code on `b01dc13`, whose CI was green (build, Gitleaks, freshness) |
 | Published release | `v1.6.0` (signed, versionCode 9) |
-| JVM suite | **129 tests, 0 failures, 5 skipped** (CI-only goldens) |
-| Build | `assembleDebug` + `assembleRelease` successful; debug 23.87 MB, unsigned release 3.47 MB (clean debug rebuild; release with support + updater) |
-| Instrumented compile | green (`compileDebugAndroidTestKotlin`, local and CI) |
-| Instrumented suite | **18/18 on SM-S942B / API 37, 2026-12-03** (clean `--no-build-cache` rebuild) |
+| JVM suite | **129 tests, 0 failures, 5 skipped** (CI-only goldens), after the v1.8.0 code changes |
+| Build | signed release `assembleRelease` successful; APK verified non-debuggable with the existing production certificate |
+| Instrumented compile | green (`compileDebugAndroidTestKotlin`), including the new `AccessibilitySemanticsTest` |
+| Instrumented suite | **18/18 on SM-S942B / API 37, 2026-12-03** for v1.7.0; the new accessibility test compiles but was not run on a device |
 | Device verification | partial: force-stop, FLAG_SECURE, upgrade proxy and failure paths pass; live Instagram, biometric and backup paths blocked by the owner's VPN/fingerprint/session |
-| CI | Android checks, Gitleaks and cold-cache freshness pass on `e3290c1`; rerun pending the three post-verification fixes |
+| CI | green for v1.7.0 on `b01dc13`; v1.8.0 not pushed to CI without approval |
 
 ## Artifacts (local, git-ignored)
 
-- `app/build/outputs/apk/debug/app-debug.apk` — debug-signed, `com.avi.peek.debug`, versionCode 10, installable for the manual pass.
-- `app/build/outputs/apk/release/app-release-unsigned.apk` — R8/release pipeline, unsigned because the signing environment is not in the repo; this is a size/release-path check, not a distributable.
-- The signed release is produced by `.github/workflows/release.yml` on a `v*` tag.
+- `release/peek-1.8.0-release.apk` — signed, R8-minified, non-debuggable,
+  `com.avi.peek`, versionCode 11. SHA-256
+  `348dc28b61baaaca14ece119ad34bf2cb491f0afdbbe23cd58e6821dddb83060`.
+  Verified with `scripts/verify-release.ps1`: one v2 signer, certificate
+  SHA-256 `fe94570c5a53a701cba408edc617c04687304624d9fc0a7a747ceda130d8a6f0`,
+  the same key as the v1.5.0/v1.6.0 releases. `release/SHA256SUMS.txt` matches.
+- `app/build/outputs/apk/debug/app-debug.apk` — debug-signed,
+  `com.avi.peek.debug`, versionCode 10, installable for the manual pass. It
+  predates the v1.8.0 onboarding work.
+- `.github/workflows/release.yml` will produce and publish the signed release
+  when a matching `v1.8.0` tag is pushed. Nothing was tagged or published here.
 
 The first CI run failed on a transient dependency-verification mismatch: the
 cold runner resolved a Kotlin plugin-marker POM from the Gradle Plugin Portal

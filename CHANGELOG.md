@@ -4,32 +4,48 @@ All notable changes to Peek are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 Semantic Versioning.
 
-Status note: tags exist through `v1.6.0`. **1.7.0 is an unreleased candidate** —
-there is no `v1.7.0` tag and no signed release has been published yet. Its
-summary below comes from the prepared release notes, not from a published
-download. Full notes: [1.7.0](docs/releases/v1.7.0.md),
+Status note: tags exist through `v1.6.0`. **1.7.0 and 1.8.0 are unreleased
+candidates** — neither has a tag or a published signed release. Their summaries
+below come from prepared release notes, not from published downloads. Full
+notes: [1.8.0](docs/releases/v1.8.0.md), [1.7.0](docs/releases/v1.7.0.md),
 [1.6.0](docs/releases/v1.6.0.md) and
 [RELEASE_1.5.0.md](RELEASE_1.5.0.md).
 
-## [Unreleased] — v1.8.0 preparation
+## [1.8.0] — Unreleased candidate
 
-Documentation and launch preparation only; no app code, package id, signing
-config or version numbers were changed, and nothing was published or submitted.
+Public-launch preparation. Version `1.8.0`, versionCode `11`. Nothing was
+published, submitted, tagged or merged.
 
 ### Added
 
+- A first-use guide explaining local following, offline reading, Instagram
+  failures, guest versus optional sign-in and private-data handling, with a
+  non-destructive **Revisit guide** entry in Settings.
+- TalkBack labels on the guide, shared Avatar and support/update surfaces, and
+  a compiled Compose semantics test.
+- 72 new localised string keys across Hindi, Spanish, Portuguese, Arabic and
+  Japanese; onboarding, support and update copy moved into string resources.
 - Contributor guide, privacy policy, changelog, code of conduct, GitHub issue
   forms, issue-template config, pull request template and prepare-only
   Discussions setup notes.
-- Public-launch workstream summary in [docs/ROADMAP.md](docs/ROADMAP.md) and
-  the owner-only approval list in
-  [docs/development/USER_ACTIONS.md](docs/development/USER_ACTIONS.md).
+- Fastlane metadata for six locales, F-Droid metadata with declared
+  NonFreeNet/TetheredNet anti-features, and ready-to-paste Obtainium, OpenAPK,
+  AlternativeTo and IzzyOnDroid packages.
+- Redesigned README, branding review, translation and distribution notes.
 
 ### Changed
 
-- Nothing in the shipped app yet. V1.8.0 candidates (remaining localisation,
-  per-operation biometric key use, private video playback without a plaintext
-  file, baseline profile, hardened archive import) are still unapproved ideas.
+- Version metadata bumped to `1.8.0` / `versionCode` 11 across Gradle, F-Droid
+  and store metadata. Package id and production signing identity unchanged.
+- Release script passes the Kotlin compiler flag as a single argument so it
+  works under PowerShell.
+- Translations remain machine-authored and require native review; screen copy
+  outside the translated surfaces is still English.
+
+### Not claimed
+
+- No website was created (owner supplies it); no listing, announcement, tag or
+  release was published. Reproducibility of the upstream build is unproven.
 
 ## [1.7.0] - Unreleased candidate
 
@@ -146,7 +162,7 @@ Security and reliability release. No new browsing features. Version `1.7.0`,
   passphrase strength is the user's responsibility; exported files and
   screenshots taken before panic mode are outside Peek's control.
 
-[Unreleased]: docs/development/v1.8.0.md
+[1.8.0]: docs/releases/v1.8.0.md
 [1.7.0]: docs/releases/v1.7.0.md
 [1.6.0]: docs/releases/v1.6.0.md
 [1.5.0]: RELEASE_1.5.0.md

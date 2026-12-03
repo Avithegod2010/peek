@@ -1,4 +1,4 @@
-# Fastlane metadata review — Peek 1.7.0 (versionCode 10)
+# Fastlane metadata review — Peek 1.8.0 (versionCode 11)
 
 Draft metadata for a **free / F-Droid-style** listing only. Nothing here is approved for publication yet. Google Play is out of scope, and no website or landing page was created.
 
@@ -10,7 +10,10 @@ Draft metadata for a **free / F-Droid-style** listing only. Nothing here is appr
 - [ ] **App icon.** No launcher PNG source exists in the repo (only adaptive-icon/vector XML under `app/src/main/res`). `images/icon.png` was rasterised at 512x512 from `app/src/main/res/mipmap-anydpi/ic_launcher.xml` by `fastlane/generate_assets.py`. Confirm it matches the intended store icon; replace with an official PNG if the owner has one.
 - [ ] **Screenshots and third-party content.** `images/phoneScreenshots/1.png`–`5.png` are unmodified copies of `docs/screenshots/home.png`, `profile.png`, `search.png`, `post.png` and `library.png`. They depict **third-party public Instagram content** (e.g. NASA, Cristiano Ronaldo, National Geographic) and avatars/logos belonging to their owners. These may need replacement with synthetic or owned content before publication for rights/privacy reasons. No screenshots were generated or altered.
 - [ ] **Tablet screenshots.** `images/tabletScreenshots/` contains only a README: tablet captures await the owner. No fabricated files were added.
-- [ ] **Release wording.** 1.7.0 is not published yet. `changelogs/10.txt` is derived from `RELEASE_1.7.0.md` and kept neutral (no "released on …" / availability claims). Re-check it against the final release notes.
+- [ ] **Release wording.** 1.8.0 is an unpublished launch candidate.
+      `changelogs/11.txt` is derived from `RELEASE_1.8.0.md` and kept neutral
+      (no "released on …" / availability claims). `changelogs/10.txt` is kept
+      for the 1.7.0 candidate. Re-check both against the final release notes.
 - [ ] **Factual claims.** The full description was derived from `README.md`, `docs/SECURITY.md` and `RELEASE_1.7.0.md`. No testimonials, ratings, download counts or other fabricated statistics were added; confirm the store copy still matches the shipped build.
 - [ ] **Licensing.** The app is MIT (`LICENSE`); the screenshots show third-party Instagram media that is not covered by that licence. Resolve this before publishing the images.
 
@@ -29,7 +32,7 @@ The app's own string resources cover navigation, settings, security centre, vaul
 ## Validation performed
 
 - [x] `en-US/short_description.txt` is under 80 characters (75).
-- [x] `changelogs/10.txt` is concise (well under 500 characters) and its filename matches versionCode 10.
+- [x] `changelogs/10.txt` and `changelogs/11.txt` are concise (well under 500 characters) and their filenames match versionCodes 10 and 11.
 - [x] All image files exist and are non-zero; `icon.png` is 512x512, `featureGraphic.png` is 1024x500, the five phone screenshots are the original 1080x2340 files.
 - [x] No website, landing-page or `docs/site` files were created; no app code, package id, signing config or version numbers were changed.
 - [x] No push, tag, merge, publish or repository-settings change was made.

@@ -43,7 +43,10 @@ $env:PEEK_KEYSTORE_PASSWORD = $config["PEEK_KEYSTORE_PASSWORD"]
 $env:PEEK_KEY_ALIAS = $config["PEEK_KEY_ALIAS"]
 $env:PEEK_KEY_PASSWORD = $config["PEEK_KEY_PASSWORD"]
 
-& $gradlew :app:assembleRelease --no-daemon --console=plain -Pkotlin.compiler.execution.strategy=in-process
+# PowerShell can split a dotted -P argument into a property and a task when
+# calling a .bat file, so pass it as a single quoted variable.
+$kotlinInProcess = "-Pkotlin.compiler.execution.strategy=in-process"
+& $gradlew :app:assembleRelease --no-daemon --console=plain $kotlinInProcess
 if ($LASTEXITCODE -ne 0) { throw "Release build failed." }
 
 $apk = Join-Path (Get-Location) "app\build\outputs\apk\release\app-release.apk"
