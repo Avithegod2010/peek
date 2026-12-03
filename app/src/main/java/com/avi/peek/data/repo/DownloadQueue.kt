@@ -49,31 +49,37 @@ class DownloadQueue(
 
     init {
         scope.launch {
-            settings.settings.collect { latestSettings = it }
+            runCatching {
+                settings.settings.collect { latestSettings = it }
+            }
         }
         scope.launch {
-            latestSettings = settings.settings.first()
-            val pending = pendingStore.pending.first()
-            if (pending.isNotEmpty()) {
-                _tasks.update { current ->
-                    val known = current.map { it.code }.toSet()
-                    current + pending.filterNot { it in known }
-                        .map { DownloadTask(it, DownloadStatus.PAUSED) }
-                }
-                if (blockReason() == null) {
-                    pending.forEach(::resume)
+            runCatching {
+                latestSettings = settings.settings.first()
+                val pending = pendingStore.pending.first()
+                if (pending.isNotEmpty()) {
+                    _tasks.update { current ->
+                        val known = current.map { it.code }.toSet()
+                        current + pending.filterNot { it in known }
+                            .map { DownloadTask(it, DownloadStatus.PAUSED) }
+                    }
+                    if (blockReason() == null) {
+                        pending.forEach(::resume)
+                    }
                 }
             }
         }
         scope.launch {
-            repository.downloadProgress.collect { progress ->
-                _tasks.update { list ->
-                    list.map { task ->
-                        val item = progress[task.code]
-                        if (item != null && task.status == DownloadStatus.RUNNING) {
-                            task.copy(fraction = item.fraction)
-                        } else {
-                            task
+            runCatching {
+                repository.downloadProgress.collect { progress ->
+                    _tasks.update { list ->
+                        list.map { task ->
+                            val item = progress[task.code]
+                            if (item != null && task.status == DownloadStatus.RUNNING) {
+                                task.copy(fraction = item.fraction)
+                            } else {
+                                task
+                            }
                         }
                     }
                 }
@@ -107,7 +113,9 @@ class DownloadQueue(
             current.filterNot { it.code == code } + DownloadTask(code, DownloadStatus.QUEUED)
         }
         scope.launch {
-            pendingStore.add(code)
+            // A broken DataStore file must not take the app down before the
+            // download even starts; the in-memory queue can still work.
+            runCatching { pendingStore.add(code) }
             start(code)
         }
         return null
@@ -159,11 +167,11 @@ class DownloadQueue(
         jobs[code]?.cancel()
         jobs.remove(code)
         _tasks.update { it.filterNot { task -> task.code == code } }
-        scope.launch { pendingStore.remove(code) }
+        scope.launch { runCatching { pendingStore.remove(code) } }
     }
 
     fun clearPersistentQueue() {
-        scope.launch { pendingStore.clear() }
+        scope.launch { runCatching { pendingStore.clear() } }
     }
 
     private fun start(code: String) {
@@ -188,6 +196,20 @@ class DownloadQueue(
                                 // A 403 or a rate limit is not a broken
                                 // connection; show the actionable message the
                                 // error type already carries.
+                                error = e.userMessage(),
+                            )
+                            else it
+                        }
+                    }
+                } catch (e: Throwable) {
+                    // One download must never take the whole app down (for
+                    // example a bad class from a corrupted install). Report it
+                    // on the task and keep the process alive.
+                    if (e is CancellationException) throw e
+                    _tasks.update { list ->
+                        list.map {
+                            if (it.code == code) it.copy(
+                                status = DownloadStatus.FAILED,
                                 error = e.userMessage(),
                             )
                             else it

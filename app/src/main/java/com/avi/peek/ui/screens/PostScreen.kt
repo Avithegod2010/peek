@@ -54,6 +54,8 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
@@ -88,6 +90,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -387,6 +390,56 @@ fun PostScreen(
                     }
                 }
 
+                if (children.size > 1) {
+                    val canGoBack = pagerState.currentPage > 0
+                    val canGoForward = pagerState.currentPage < children.lastIndex
+                    if (canGoBack) {
+                        CarouselArrow(
+                            icon = Icons.Rounded.ChevronLeft,
+                            description = "Previous image",
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 8.dp),
+                            onClick = {
+                                scope.launch {
+                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                }
+                            },
+                        )
+                    }
+                    if (canGoForward) {
+                        CarouselArrow(
+                            icon = Icons.Rounded.ChevronRight,
+                            description = "Next image",
+                            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
+                            onClick = {
+                                scope.launch {
+                                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                }
+                            },
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        repeat(children.size) { index ->
+                            Box(
+                                Modifier
+                                    .size(if (index == pagerState.currentPage) 7.dp else 5.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (index == pagerState.currentPage) {
+                                            Color.White
+                                        } else {
+                                            Color.White.copy(alpha = 0.45f)
+                                        },
+                                    ),
+                            )
+                        }
+                    }
+                }
+
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -535,7 +588,11 @@ fun PostScreen(
                         }, modifier = Modifier.size(48.dp)) {
                             when {
                                 downloadProgress != null -> CircularProgressIndicator(
-                                    progress = { downloadProgress!!.fraction },
+                                    // The lambda runs during semantics/measure, after
+                                    // this composition; reading the nullable state
+                                    // with !! here crashed when the download
+                                    // finished in between. Use a safe fallback.
+                                    progress = { (downloadProgress?.fraction ?: 0f).coerceIn(0f, 1f) },
                                     strokeWidth = 2.dp,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -992,6 +1049,24 @@ private fun mediaLabel(productType: String?): String = when (productType?.lowerc
     "igtv" -> "Video"
     "feed", null, "" -> "Post"
     else -> productType.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun CarouselArrow(
+    icon: ImageVector,
+    description: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = CircleShape,
+        color = Color.Black.copy(alpha = 0.38f),
+        modifier = modifier,
+    ) {
+        IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+            Icon(icon, contentDescription = description, tint = Color.White)
+        }
+    }
 }
 
 private fun formatClock(ms: Long): String {
