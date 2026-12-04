@@ -53,6 +53,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.avi.peek.data.repo.BackupAccess
 import com.avi.peek.data.repo.VaultEntry
 import com.avi.peek.di.ServiceLocator
 import com.avi.peek.ui.SimpleViewModelFactory
@@ -127,7 +128,16 @@ class VaultViewModel : ViewModel() {
         viewModelScope.launch {
             _busy.value = true
             runCatching { ServiceLocator.privateBackupManager.exportTo(uri, passphrase) }
-                .onSuccess { _messages.emit("Encrypted private vault exported") }
+                .onSuccess { summary ->
+                    _messages.emit(
+                        "Encrypted ${summary.posts} private posts (${summary.files} files)" +
+                            if (summary.skippedFiles + summary.skippedPosts > 0) {
+                                ". ${summary.skippedFiles + summary.skippedPosts} could not be read."
+                            } else {
+                                "."
+                            },
+                    )
+                }
                 .onFailure { _messages.emit(it.userMessage()) }
             _busy.value = false
         }
@@ -137,7 +147,18 @@ class VaultViewModel : ViewModel() {
         viewModelScope.launch {
             _busy.value = true
             runCatching { ServiceLocator.privateBackupManager.importFrom(uri, passphrase) }
-                .onSuccess { _messages.emit("Private vault restored") }
+                .onSuccess { summary ->
+                    val skipped = summary.skippedFiles + summary.skippedPosts
+                    val builder = StringBuilder()
+                    builder.append("Restored ${summary.posts} private posts (${summary.files} files)")
+                    builder.append(if (skipped > 0) ". $skipped could not be restored." else ".")
+                    if (summary.legacy) {
+                        builder.append(
+                            " This is an older v2 backup: only media this device can still decrypt was restored.",
+                        )
+                    }
+                    _messages.emit(builder.toString())
+                }
                 .onFailure { _messages.emit(it.userMessage()) }
             _busy.value = false
             refresh()
@@ -233,13 +254,26 @@ fun VaultManagerScreen(
         ) {
             OutlinedButton(
                 modifier = Modifier.weight(1f),
-                onClick = { exportLauncher.launch("peek-private-vault.peekvault") },
+                onClick = {
+                    unlock {
+                        // The picker backgrounds Peek, which re-locks private
+                        // content; this one-shot grant is what authorises the
+                        // operation after the biometric has already passed.
+                        BackupAccess.grant()
+                        PrivateAccess.reveal()
+                        exportLauncher.launch("peek-private-vault.peekvault")
+                    }
+                },
                 shape = RoundedCornerShape(16.dp),
             ) { Text(stringResource(R.string.vault_export)) }
             OutlinedButton(
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    importLauncher.launch(arrayOf("application/octet-stream", "application/json"))
+                    unlock {
+                        BackupAccess.grant()
+                        PrivateAccess.reveal()
+                        importLauncher.launch(arrayOf("application/octet-stream", "application/json"))
+                    }
                 },
                 shape = RoundedCornerShape(16.dp),
             ) { Text(stringResource(R.string.vault_import)) }

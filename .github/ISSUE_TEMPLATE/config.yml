@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and discussion
+    url: https://github.com/AviTheGod2010/peek/discussions
+    about: Ask questions and share ideas in GitHub Discussions (once the maintainer enables it).
+  - name: Security policy
+    url: https://github.com/AviTheGod2010/peek/blob/main/docs/SECURITY.md
+    about: Read the threat model and learn how to report vulnerabilities privately via a security advisory.
+  - name: Telegram group
+    url: https://t.me/avithegod_github
+    about: Community chat for questions, updates and general discussion.

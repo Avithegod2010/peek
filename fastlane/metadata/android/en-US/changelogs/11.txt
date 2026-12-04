@@ -1,0 +1,5 @@
+1.8.0
+- Clearer first-use guide: local following, offline reading, guest vs optional sign-in, and private-data handling, with Revisit guide in Settings.
+- Accessibility: better TalkBack labels, 48dp targets, reduced motion, scalable text, dark/AMOLED and RTL support.
+- Six locales with onboarding and support copy now in string resources; translations still need native review.
+- Carries over 1.7.0 portable encrypted backups, vault hardening and verified in-app updates.

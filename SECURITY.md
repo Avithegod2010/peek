@@ -9,9 +9,14 @@ Please report security issues privately, not in a public issue:
 Include what you did, what happened, and the version you tested. I aim to acknowledge
 within a week. This is a personal project with no bug bounty, so please do not expect payment.
 
+Never send a backup file, its passphrase, session cookies, signing keys or private media in a
+report. A description and a synthetic reproduction are enough; if a file is essential, say so
+first and I will tell you a safe way to share a minimal, sanitised case.
+
 ## Supported versions
 
-Fixes land on the latest release. Older versions are not maintained.
+Fixes land on the latest release. Older versions are not maintained. The current release is
+1.7.0 (`versionCode` 10); 1.6.0 is the last version before the portable backup format.
 
 ## Scope
 

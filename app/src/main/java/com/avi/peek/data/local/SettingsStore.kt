@@ -80,6 +80,8 @@ data class PeekSettings(
     val quietEndHour: Int = 7,
     val includePrivateInBackups: Boolean = false,
     val includePrivateInArchives: Boolean = false,
+    val autoUpdateCheck: Boolean = true,
+    val lastUpdateCheckAt: Long = 0L,
     val lastFullSync: Long = 0L,
 )
 
@@ -127,6 +129,8 @@ class SettingsStore(private val context: Context) {
         val QUIET_END = intPreferencesKey("quiet_end")
         val INCLUDE_PRIVATE_BACKUPS = booleanPreferencesKey("include_private_backups")
         val INCLUDE_PRIVATE_ARCHIVES = booleanPreferencesKey("include_private_archives")
+        val AUTO_UPDATE_CHECK = booleanPreferencesKey("auto_update_check")
+        val LAST_UPDATE_CHECK = stringPreferencesKey("last_update_check_at")
         val LAST_SYNC = stringPreferencesKey("last_full_sync")
     }
 
@@ -179,6 +183,8 @@ class SettingsStore(private val context: Context) {
                 quietEndHour = (prefs[Keys.QUIET_END] ?: 7).coerceIn(0, 23),
                 includePrivateInBackups = prefs[Keys.INCLUDE_PRIVATE_BACKUPS] ?: false,
                 includePrivateInArchives = prefs[Keys.INCLUDE_PRIVATE_ARCHIVES] ?: false,
+                autoUpdateCheck = prefs[Keys.AUTO_UPDATE_CHECK] ?: true,
+                lastUpdateCheckAt = prefs[Keys.LAST_UPDATE_CHECK]?.toLongOrNull() ?: 0L,
                 lastFullSync = prefs[Keys.LAST_SYNC]?.toLongOrNull() ?: 0L,
             )
         }
@@ -235,6 +241,10 @@ class SettingsStore(private val context: Context) {
         edit { it[Keys.INCLUDE_PRIVATE_BACKUPS] = value }
     suspend fun setIncludePrivateInArchives(value: Boolean) =
         edit { it[Keys.INCLUDE_PRIVATE_ARCHIVES] = value }
+    suspend fun setAutoUpdateCheck(value: Boolean) =
+        edit { it[Keys.AUTO_UPDATE_CHECK] = value }
+    suspend fun setLastUpdateCheckAt(value: Long) =
+        edit { it[Keys.LAST_UPDATE_CHECK] = value.toString() }
     suspend fun setLastFullSync(value: Long) = edit { it[Keys.LAST_SYNC] = value.toString() }
 
     private suspend fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {

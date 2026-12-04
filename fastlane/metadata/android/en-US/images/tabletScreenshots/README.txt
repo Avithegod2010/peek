@@ -1,0 +1,1 @@
+Tablet screenshots are not included yet. They await owner capture on a tablet/foldable (the app uses a two-pane profile and an adaptive navigation rail on wide screens). No placeholder or synthetic images have been added here.

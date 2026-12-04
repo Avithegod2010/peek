@@ -1,0 +1,5 @@
+1.7.0
+- Portable private backups (PEEK2): passphrase-protected, authenticated chunks, verified on restore and re-sealed for the destination device.
+- Imports validated as hostile input; vault plaintext confined to a cache wiped on lock and cold start.
+- Safer session handling, a Community & support page, and opt-in update checks that verify SHA-256 and the signing certificate.
+- Reliability: clearer rate-limit messages, better download errors, parser fixtures and several post-screen fixes.

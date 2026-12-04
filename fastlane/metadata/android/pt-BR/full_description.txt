@@ -1,0 +1,19 @@
+Peek é um app não oficial para Android que permite ler com calma perfis públicos do Instagram e rever publicações salvas. Não é afiliado, endossado nem conectado ao Instagram ou à Meta.
+
+NAVEGAÇÃO PÚBLICA, SEM CONTA
+Perfis públicos podem ser vistos sem uma conta Peek nem login no Instagram. Siga contas localmente, pesquise por nome, @usuário ou um link colado de perfil/publicação/reel, explore pacotes de criadores e abra a grade pública completa com paginação automática. Publicações e reels abrem em tela cheia com paginação de carrossel, zoom por pinça, controles de vídeo e picture-in-picture. O Peek nunca publica, curte ou comenta no Instagram; curtidas, marcadores e notas são apenas locais. A folha de comentários é somente leitura e aparece quando você opta por conectar sua própria sessão.
+
+CONTAS PRIVADAS (OPCIONAL)
+Contas privadas só podem ser lidas se você conectar sua própria sessão web do Instagram em Ajustes e essa sessão já seguir essas contas. O Peek nunca lê senhas; apenas os cookies de sessão são salvos, criptografados com o Android Keystore. Sair remove esses cookies. O Instagram pode desafiar ou bloquear o login web, e não há garantia de que uma conta privada específica possa ser lida.
+
+OFFLINE E BIBLIOTECA
+Publicações em cache, marcadores, downloads e busca local continuam funcionando sem rede. A biblioteca guarda publicações salvas e curtidas localmente, coleções, círculos privados, fila de downloads, arquivos HTML/JSON e backups criptografados por senha. Downloads privados ficam selados em um cofre criptografado que trava por tempo e esconde o conteúdo atrás de desbloqueio biométrico/do dispositivo. Inclui cores Material You, preto AMOLED, layouts RTL e texto ajustável.
+
+PRIVACIDADE E REDE
+Seguimentos, curtidas, marcadores, downloads e histórico de busca nunca saem do dispositivo. Não há conta Peek, servidor, anúncios, analytics nem relatórios de falhas. Solicitações de perfil e mídia vão para instagram.com e seu CDN. A busca por nome envia o termo ao endpoint HTML público do DuckDuckGo e depois lê diretamente o perfil do Instagram encontrado. A verificação opcional de atualizações consulta a API pública do GitHub e os arquivos de release com um cliente sem cookies e pode ser desativada em Ajustes -> Comunidade e suporte. O backup em nuvem/adb do Android está desativado; metadados sensíveis são criptografados campo a campo com AES-GCM e chaves do Android Keystore.
+
+ATUALIZAÇÕES INTEGRADAS
+Builds de release assinados verificam o GitHub no máximo uma vez por dia e baixam um APK novo somente após sua concordância. Antes de pedir ao Android que instale, o APK precisa corresponder ao SHA-256 publicado em SHA256SUMS.txt, ter este mesmo nome de pacote, um versionCode maior e o mesmo certificado de assinatura. Builds de depuração nunca se atualizam sozinhos; a instalação ainda exige sua confirmação.
+
+LIMITAÇÕES
+O Instagram pode mudar o formato das páginas ou limitar visitantes a qualquer momento; o Peek mostra uma mensagem clara em vez de falhar silenciosamente. O Instagram não expõe o texto dos comentários a visitantes, então apenas a contagem pública e um link somente leitura são mostrados. "Baixar perfil" pode demorar e usar vários GB ou bastante dados móveis; downloads em massa podem causar bloqueios temporários. A mídia pertence aos seus criadores: mantenha os downloads privados e não os redistribua. O cofre usa uma janela de autenticação do Keystore de 30 minutos em vez de uma solicitação biométrica por operação. Navegação, ajustes, segurança, cofre e feed privado estão traduzidos para seis idiomas, mas parte do texto das telas ainda está em inglês. O Android não pode impedir acesso root, câmeras ou gravadores que ignoram FLAG_SECURE; o Peek faz o possível.

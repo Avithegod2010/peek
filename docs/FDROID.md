@@ -6,12 +6,17 @@ recipe.
 
 ## Current metadata
 
-`fdroid/com.avi.peek.yml` targets:
+`fdroid/com.avi.peek.yml` targets the **v1.8.0 release candidate**:
 
-- versionName **1.5.0**
-- versionCode **8**
-- tag **v1.5.0**
-- Gradle release build
+- versionName **1.8.0**
+- versionCode **11**
+- a full release commit hash (the tag `v1.8.0` does not exist yet)
+- `subdir: app`, Gradle release build
+- declared anti-features: **NonFreeNet** and **TetheredNet**
+
+See [distribution/fdroid.md](distribution/fdroid.md) for the assessment, the
+ready-to-paste fdroiddata metadata and the merge-request draft. Nothing has been
+submitted.
 
 The upstream signed APK for v1.5.0 uses this certificate SHA-256:
 
@@ -50,8 +55,8 @@ To reproduce the upstream signed build locally, provide the release key
 outside the repository and use the verification script:
 
 ```powershell
-.\scripts\build-release.ps1 -Version 1.5.0
-.\scripts\verify-release.ps1 -Apk .\release\peek-1.5.0-release.apk
+.\scripts\build-release.ps1 -Version 1.8.0
+.\scripts\verify-release.ps1 -Apk .\release\peek-1.8.0-release.apk
 ```
 
 ## Checking a build
@@ -64,17 +69,47 @@ BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d 
 
 An unsigned F-Droid APK should fail `apksigner verify` until F-Droid signs it.
 The important checks are the Gradle build succeeding, the package name
-`com.avi.peek`, versionCode 8 and the absence of `application-debuggable`.
+`com.avi.peek`, versionCode 11 and the absence of `application-debuggable`.
+
+## Anti-features and reproducibility
+
+Peek's core function depends on Instagram's public web pages, so a reviewer is
+expected to apply **NonFreeNet**; name discovery also uses DuckDuckGo. Because
+there is no self-hostable replacement for Instagram's content, **TetheredNet**
+is declared as well. There is no Tracking anti-feature: no analytics, crash SDK
+or default telemetry, and the GitHub update check is cookie-free and switchable
+off. These labels are deliberate — F-Droid rejects undisclosed anti-features.
+
+Reproducible builds are **not required** for inclusion, but they matter here:
+F-Droid normally signs its own builds, and an F-Droid-signed APK cannot update a
+GitHub-signed install in place. F-Droid can preserve the existing production
+certificate when the rebuild is byte-identical apart from the signature. That
+has not been demonstrated yet for Peek (R8, resource shrinking, build cache,
+line endings and `apksigner` from build-tools 35+ are known risk areas). Do not
+claim reproducibility or signature continuity until two clean builds have been
+compared.
 
 ## What is intentionally absent
 
 - No Google Play Services, Firebase, analytics or crash SDKs
-- No login, posting, direct messages or comment posting
+- No required login, posting, direct messages or comment posting. Instagram
+  sign-in is optional and only adds a session for private accounts the user
+  already follows; public browsing never needs it.
 - No proprietary fonts or icon packs
 - No runtime downloads of executable code
-- The app only reads public, server-rendered Instagram pages and caches them
-  locally; guest requests do not use an account
+- Public browsing reads server-rendered Instagram pages and caches them locally.
+  An authenticated request is made only after the user connects their own
+  session; guest requests carry no cookies.
 - No Peek server
+
+## In-app updates and F-Droid
+
+The release build requests `REQUEST_INSTALL_PACKAGES` so it can hand a verified
+GitHub release APK to Android's installer. The updater compares signing
+certificates before asking, so an F-Droid-signed build will **not** install a
+GitHub-signed APK: it reports the mismatch instead. F-Droid users should keep
+updating through F-Droid, and can turn the automatic check off in Settings.
+The check contacts only GitHub's public API and release hosts, with no cookies.
 
 The only network calls are public Instagram pages, Instagram's CDN and the
 optional DuckDuckGo HTML name-search fallback. Both are user-triggered.

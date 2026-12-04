@@ -1,0 +1,88 @@
+name: Feature request
+description: Suggest an improvement to Peek
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Peek is a local-only viewer with no Peek account, server or tracking.
+        Please describe the problem you want solved, not private data or
+        credentials. Do not post session cookies, passwords, backup passphrases
+        or private media, and never ask for Instagram automation that bypasses
+        access controls.
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: The version you are using, if relevant
+      placeholder: "1.6.0"
+    validations:
+      required: false
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      description: Only if the idea depends on a device or screen size
+      placeholder: "Galaxy S26, Android 17"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Search / Discover
+        - Feed / Profiles / Posts
+        - Library / Downloads
+        - Private feed / Vault / Security center
+        - Settings / Updates
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation where Peek currently falls short.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What would you like Peek to do? Keep it compatible with local-only use.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches you thought about, or workarounds you use today.
+    validations:
+      required: false
+
+  - type: textarea
+    id: mockups
+    attributes:
+      label: Screenshots or mockups
+      description: |
+        Attach redacted screenshots or sketches in a follow-up comment if they
+        help. Never include private media or account data.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: privacy-check
+    attributes:
+      label: Privacy check
+      description: Confirm before submitting.
+      options:
+        - label: I confirm this request contains no cookies, passwords, backup passphrases, session tokens or other private data, and any screenshots are redacted.
+          required: true

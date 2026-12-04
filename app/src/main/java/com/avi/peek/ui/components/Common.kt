@@ -65,6 +65,12 @@ import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
 import coil.request.ImageRequest
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import com.avi.peek.R
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -138,6 +144,16 @@ fun PeekImage(
         model = ImageRequest.Builder(LocalContext.current)
             .data(url)
             .diskCacheKey(cacheKey)
+            // A local file is already on disk; letting Coil copy it into the
+            // disk cache would duplicate private playback plaintext outside the
+            // directory that is wiped on lock.
+            .diskCachePolicy(
+                if (url != null && com.avi.peek.util.LocalMediaPolicy.isLocal(url)) {
+                    coil.request.CachePolicy.DISABLED
+                } else {
+                    coil.request.CachePolicy.ENABLED
+                },
+            )
             .crossfade(180)
             .build(),
         contentDescription = contentDescription,
@@ -195,8 +211,20 @@ fun Avatar(
             ),
         )
     }
+    // A clickable avatar is a button, not an image. Without a name TalkBack
+    // reads the initial letter inside it, which says nothing about the action.
+    val openDescription = if (username.isNotBlank()) {
+        stringResource(R.string.avatar_open_profile, username)
+    } else {
+        stringResource(R.string.avatar_open_profile_default)
+    }
     val clickModifier = if (onClick != null) {
-        Modifier.clickable(onClick = onClick)
+        Modifier
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = openDescription
+            }
     } else {
         Modifier
     }
@@ -302,6 +330,35 @@ fun SectionHeader(
                     .padding(horizontal = 6.dp, vertical = 4.dp),
             )
         }
+    }
+}
+
+/**
+ * Test fixture for the settings-section golden. It is the info row the Settings
+ * screen used before the live hints moved inline; keeping it here means the
+ * committed PNGs stay valid and PR #19's deletion does not break the suite.
+ */
+@Composable
+fun AddPeopleHint(modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Rounded.Lock,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            "Local follows by default. Optional Instagram sign-in, no Peek account, no noise.",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

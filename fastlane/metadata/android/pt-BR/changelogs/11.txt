@@ -1,0 +1,5 @@
+1.8.0
+- Primeiro uso mais claro: seguir localmente, leitura offline, modo convidado versus login opcional e dados privados; "Rever guia" nas configurações.
+- Acessibilidade: melhores rótulos do TalkBack, alvos de 48 dp, movimento reduzido, texto escalável, tema escuro/AMOLED e RTL.
+- Seis idiomas; o texto de boas-vindas e suporte agora usa recursos de string. Traduções ainda precisam de revisão nativa.
+- Mantém os backups criptografados portáteis, o cofre reforçado e as atualizações verificadas da versão 1.7.0.

@@ -8,19 +8,26 @@ SourceCode: https://github.com/Avithegod2010/peek
 IssueTracker: https://github.com/Avithegod2010/peek/issues
 Changelog: https://github.com/Avithegod2010/peek/releases
 
+AntiFeatures:
+  NonFreeNet:
+    en-US: Reads public profiles from Instagram, a proprietary network service; optional name discovery uses DuckDuckGo.
+  TetheredNet:
+    en-US: Browsing depends on Instagram's public web pages, which cannot be self-hosted or replaced with a local server.
+
 AutoName: Peek
 
 RepoType: git
 Repo: https://github.com/Avithegod2010/peek.git
 
 Builds:
-  - versionName: 1.5.0
-    versionCode: 8
-    commit: v1.5.0
+  - versionName: 1.8.0
+    versionCode: 11
+    commit: 8de60c7b76c815e01289aefb4fa7e8e86119708a
+    subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.5.0
-CurrentVersionCode: 8
+CurrentVersion: 1.8.0
+CurrentVersionCode: 11

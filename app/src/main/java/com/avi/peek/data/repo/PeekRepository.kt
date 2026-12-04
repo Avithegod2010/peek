@@ -944,13 +944,37 @@ class PeekRepository(
     }
 
     suspend fun openPrivateVault(): Int = withContext(Dispatchers.IO) {
-        val codes = secureMedia.privateDownloads().map { it.code }
-        vault.open(codes, downloads.root)
-        codes.size
+        val items = secureMedia.privateDownloads()
+        vault.open(items.map { it.code })
+        items.forEach { item ->
+            val files = vault.playbackFiles(item.code)
+            if (files.isEmpty()) return@forEach
+            val images = files
+                .filter { it.name.startsWith("image_") }
+                .sortedBy { it.name.substringAfter("image_").substringBefore('.').toIntOrNull() ?: Int.MAX_VALUE }
+            val video = files.firstOrNull { it.name.startsWith("video_") }
+            val imageJson = if (images.isEmpty()) {
+                null
+            } else {
+                json.encodeToString(stringListSerializer, images.map { it.absolutePath })
+            }
+            secureMedia.setDownloaded(
+                item.code,
+                true,
+                item.downloadedAt ?: System.currentTimeMillis(),
+                imageJson,
+                video?.absolutePath,
+            )
+        }
+        items.size
     }
 
     suspend fun sealPrivateVault(): Int = withContext(Dispatchers.IO) {
         val codes = secureMedia.privateDownloads().map { it.code }
+        // Drop the disposable plaintext first: if the Keystore key needs a
+        // fresh authentication, sealing legacy files can fail, and stale
+        // playback copies must not survive that failure.
+        vault.clearPlayback()
         vault.seal(codes, downloads.root)
         codes.size
     }
@@ -993,10 +1017,12 @@ class PeekRepository(
     suspend fun vaultEntries(): List<VaultEntry> = withContext(Dispatchers.IO) {
         secureMedia.privateDownloads().map { item ->
             val sealed = vault.hasSealed(item.code)
-            val bytes = vault.sizeFor(item.code) + downloads.directoryFor(item.code)
-                .walkTopDown()
-                .filter { it.isFile }
-                .sumOf { it.length() }
+            val bytes = vault.sizeFor(item.code) +
+                vault.playbackFiles(item.code).sumOf { it.length() } +
+                downloads.directoryFor(item.code)
+                    .walkTopDown()
+                    .filter { it.isFile }
+                    .sumOf { it.length() }
             VaultEntry(
                 username = item.username,
                 code = item.code,
@@ -1012,13 +1038,30 @@ class PeekRepository(
             .filter { it.isDownloaded }
             .map { it.code }
         vault.seal(codes, downloads.root)
+        codes.forEach { vault.clearPlayback(it) }
     }
 
     suspend fun openVaultProfile(username: String) = withContext(Dispatchers.IO) {
-        val codes = secureMedia.forProfile(username)
-            .filter { it.isDownloaded }
-            .map { it.code }
-        vault.open(codes, downloads.root)
+        val items = secureMedia.forProfile(username).filter { it.isDownloaded }
+        vault.open(items.map { it.code })
+        items.forEach { item ->
+            val files = vault.playbackFiles(item.code)
+            if (files.isEmpty()) return@forEach
+            val images = files
+                .filter { it.name.startsWith("image_") }
+                .sortedBy { it.name.substringAfter("image_").substringBefore('.').toIntOrNull() ?: Int.MAX_VALUE }
+            val video = files.firstOrNull { it.name.startsWith("video_") }
+            secureMedia.setDownloaded(
+                item.code,
+                true,
+                item.downloadedAt ?: System.currentTimeMillis(),
+                if (images.isEmpty()) null else json.encodeToString(
+                    stringListSerializer,
+                    images.map { it.absolutePath },
+                ),
+                video?.absolutePath,
+            )
+        }
     }
 
     suspend fun deleteVaultProfile(username: String) = withContext(Dispatchers.IO) {
@@ -1093,7 +1136,7 @@ class PeekRepository(
     }
 
     suspend fun storageUsage(): Pair<Long, Long> = withContext(Dispatchers.IO) {
-        val downloadsSize = downloads.sizeBytes() + vault.sizeBytes()
+        val downloadsSize = downloads.sizeBytes() + vault.sizeBytes() + vault.playbackSizeBytes()
         val imageCache = File(context.cacheDir, "image_cache")
         val imageSize = if (imageCache.exists()) {
             imageCache.walkTopDown().filter { it.isFile }.sumOf { it.length() }
