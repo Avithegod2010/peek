@@ -5,7 +5,7 @@ Last updated: 2026-12-03 (v1.8.0 launch preparation)
 | Item | State |
 | --- | --- |
 | Version | `1.8.0`, `versionCode` 11 (unpublished launch candidate) |
-| v1.8.0 tracker | `docs/development/v1.8.0.md`; website explicitly out of scope by owner instruction |
+| v1.8.0 tracker | `docs/development/v1.8.0.md`; website supplied by the owner and linked from the README |
 | Branch | `release/v1.8.0` pushed; draft PR #28 with all checks green |
 | Base | v1.7.0 code on `b01dc13`, whose CI was green (build, Gitleaks, freshness) |
 | Published release | `v1.8.0` (signed, versionCode 11), published 2026-12-03 via tag `v1.8.0` |

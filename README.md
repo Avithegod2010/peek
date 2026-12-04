@@ -6,7 +6,7 @@
 
 [⬇️ Download the latest stable APK (v1.8.0)](https://github.com/Avithegod2010/peek/releases/download/v1.8.0/peek-1.8.0-release.apk) · [📸 See the app](#screenshots) · [🔒 Privacy](#privacy) · [Install with Obtainium](obtainium://add/https://github.com/Avithegod2010/peek)
 
-<!-- Website link goes here once Anish supplies and approves the site. -->
+<p align="center"><strong><a href="https://peek.arnavnayak2010.workers.dev/">Website</a></strong> · preview: <a href="https://peek-petal-preview.arnavnayak2010.workers.dev">peek-petal-preview</a></p>
 
 </div>
 

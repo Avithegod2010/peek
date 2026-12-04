@@ -29,8 +29,12 @@ has been submitted, published, deployed, tagged or merged.
    Discussions and creating categories must be done by you in the GitHub UI;
    no API can create categories and I changed no settings. See
    `.github/DISCUSSIONS_SETUP.md`.
-7. **Approve website deployment** — out of scope for me: you said you will
-   supply the website yourself. I created no site files and previewed none.
+7. **Approve website deployment** — **done**: you built and deployed the site
+   yourself. It is linked from the README as
+   https://peek.arnavnayak2010.workers.dev/ (preview:
+   https://peek-petal-preview.arnavnayak2010.workers.dev). I created no site
+   files; the live `/api/release` endpoint reports v1.8.0 and the published
+   SHA-256.
 8. **Approve production release publishing** — **done**: you approved on
    2026-12-03; the `v1.8.0` tag published a signed GitHub release with
    `SHA256SUMS.txt`. Verify the in-app update flow from an older signed install
