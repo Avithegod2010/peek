@@ -171,7 +171,10 @@ class DownloadQueue(
             semaphore.withPermit {
                 _tasks.update { list -> list.map { if (it.code == code) it.copy(status = DownloadStatus.RUNNING, error = null) else it } }
                 try {
-                    repository.download(code)
+                    val downloaded = repository.download(code)
+                    check(downloaded?.isDownloaded == true) {
+                        "Download could not be confirmed. Try again."
+                    }
                     pendingStore.remove(code)
                     _tasks.update { list -> list.map { if (it.code == code) it.copy(status = DownloadStatus.DONE, fraction = 1f) else it } }
                 } catch (e: CancellationException) {
