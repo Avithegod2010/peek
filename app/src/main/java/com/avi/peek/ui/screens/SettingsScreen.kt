@@ -928,7 +928,7 @@ private fun LanguagePicker() {
     val context = LocalContext.current
     val manager = context.getSystemService(LocaleManager::class.java) ?: return
     val current = manager.applicationLocales
-    val currentTag = if (current.isEmpty) "" else current.get(0)?.language.orEmpty()
+    val currentTag = if (current.isEmpty) "" else current.get(0)?.language.orEmpty().let { if (it == "in") "id" else it }
     val options = listOf(
         "" to "System",
         "en" to "English",
@@ -937,6 +937,7 @@ private fun LanguagePicker() {
         "pt" to "Português",
         "ar" to "العربية",
         "ja" to "日本語",
+        "id" to "Bahasa Indonesia",
     )
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
         Text(stringResource(R.string.settings_app_language), style = MaterialTheme.typography.titleSmall)

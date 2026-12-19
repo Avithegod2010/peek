@@ -294,12 +294,13 @@ private val onboardingLanguages = listOf(
     "pt" to "Português",
     "ar" to "العربية",
     "ja" to "日本語",
+    "id" to "Bahasa Indonesia",
 )
 
 private fun applicationLanguageLabel(context: android.content.Context): String {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return "System"
     val manager = context.getSystemService(LocaleManager::class.java) ?: return "System"
-    val tag = manager.applicationLocales.get(0)?.language.orEmpty()
+    val tag = manager.applicationLocales.get(0)?.language.orEmpty().let { if (it == "in") "id" else it }
     return onboardingLanguages.firstOrNull { it.first == tag }?.second ?: "System"
 }
 
