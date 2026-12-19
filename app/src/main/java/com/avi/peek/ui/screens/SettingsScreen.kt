@@ -934,6 +934,7 @@ private fun LanguagePicker() {
         "en" to "English",
         "hi" to "हिन्दी",
         "es" to "Español",
+        "fr" to "Français",
         "pt" to "Português",
         "ar" to "العربية",
         "ja" to "日本語",
